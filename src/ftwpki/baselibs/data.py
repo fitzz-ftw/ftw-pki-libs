@@ -19,7 +19,7 @@ Main Features:
 
 from datetime import datetime
 from pathlib import Path
-from typing import Literal, NamedTuple
+from typing import Any, Literal, NamedTuple
 
 CertificateStatus = Literal["V", "R", "E"]
 """ 
@@ -30,6 +30,7 @@ Values:
     * R: Revoked
     * E: Expired
 """
+
 
 
 class CertificateRecord(NamedTuple):
@@ -70,7 +71,15 @@ class CertificateRecord(NamedTuple):
             return f"{self.status}\t{self.revocation_date}\t{expiry_str}\t{self.serial}\t{self.filename}\t{self.subject}"  # noqa: E501
         return f"{self.status}\t{expiry_str}\t{self.revocation_date}\t{self.serial}\t{self.filename}\t{self.subject}"  # noqa: E501
 
-
+    def as_dict(self) -> dict[str, Any]:
+        ret = self._asdict()
+        t_subject= {}
+        for item in self.subject.split(","):
+            k, v = item.split("=")
+            t_subject[k]=v
+        ret["subject"] = t_subject
+        return ret
+    
 class ValidationError(NamedTuple):
     """
     Container for specific field validation failures. (ro)

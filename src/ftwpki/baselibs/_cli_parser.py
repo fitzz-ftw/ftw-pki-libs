@@ -231,7 +231,7 @@ class BaseArguments:
         types = self.get_types()
         if hasattr(self, "_arguments"):
             del self._arguments
-        self._arguments:list[tuple(list[str], dict[str, Any])] = []
+        self._arguments:list[tuple[list[str], dict[str, Any]]] = []
         pre: bool = pre_parser
         help = ParserHelp(self.helpid[0], _HELP)
         for helpname in self.helpid[1:]:
@@ -868,7 +868,7 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
         self,
         pre_parser: bool = False,
         *,
-        arg_conf: AT = BaseArguments,
+        arg_conf: AT = BaseArguments(),  # noqa: B008
         exit_on_error: bool = False,
         **kwargs,
     ) -> None:
@@ -880,7 +880,7 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
         self._preparser: bool = not kwargs.get("add_help", True)
         kwargs["exit_on_error"] = exit_on_error
         super().__init__(**kwargs)
-        self._conf: AT = arg_conf()
+        self._conf: AT = arg_conf() # type: ignore
         self._conf.get_types()
         # print(f"{self._preparser=}")
         self._conf.setup_args(pre_parser=self._preparser)
@@ -910,7 +910,7 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
     def parse_known_args(self, 
                          args: list[str] | None = None, 
                          namespace: AT | None = None) -> tuple[AT, list[str]]:
-        return super().parse_known_args(args=args,namespace=namespace)
+        return super().parse_known_args(args=args,namespace=namespace) # type: ignore
 
     def parse_args(
         self,

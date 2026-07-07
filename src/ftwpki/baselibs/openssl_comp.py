@@ -224,7 +224,9 @@ def get_cert_text(pem_path: str | Path) -> str:  # not Windows testable
     return result.stdout
 
 
-def openssl_decrypt_smime_file(input_file: str, key_file: str, password: str) -> bool:  # not Windows testable
+def openssl_decrypt_smime_file(input_file: str, 
+                               key_file: str, 
+                               password: str) -> bool:  # not Windows testable
     """
     Decrypt an S/MIME file using the OpenSSL binary. (rw)
 
