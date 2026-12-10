@@ -8,7 +8,7 @@ General PKI Utilities
 
 This module provides auxiliary functions for certificate validation and
 human-readable data formatting. It contains tools to inspect X.509
-extensions and generate text summaries of certificate data. (ro)
+extensions and generate text summaries of certificate data.
 
 Main Features:
     * Validation of PEM certificate byte data.
@@ -18,6 +18,7 @@ Main Features:
 These utilities are primarily used for logging, debugging, and user
 interfaces.
 """
+
 import sys
 from pathlib import Path
 from typing import LiteralString
@@ -26,9 +27,9 @@ from cryptography import x509
 
 
 # FUNCTION - assert_is_pem_cert
-def assert_is_pem_cert(data: bytes, name: str="Unknown") -> None:
+def assert_is_pem_cert(data: bytes, name: str = "Unknown") -> None:
     """
-    Check if a byte object contains a valid PEM encoded certificate. (ro)
+    Check if a byte object contains a valid PEM encoded certificate.
 
     This function acts as a gatekeeper. It verifies that the input data
     is of the correct byte type and attempts to parse it as an X.509
@@ -42,7 +43,6 @@ def assert_is_pem_cert(data: bytes, name: str="Unknown") -> None:
     :raises ValueError: If the data cannot be parsed as a valid PEM
                         certificate.
     """
-    
     if not isinstance(data, bytes):
         raise TypeError(f"'{name}' muss vom Typ 'bytes' sein, nicht {type(data).__name__}.")
 
@@ -51,12 +51,15 @@ def assert_is_pem_cert(data: bytes, name: str="Unknown") -> None:
         x509.load_pem_x509_certificate(data.strip())
     except Exception as e:
         raise ValueError(f"'{name}' ist kein gültiges PEM-Zertifikat: {e}")
+
+
 # !FUNCTION - assert_is_pem_cert
 
-#FUNCTION - format_extension
-def format_extension(ext, indent:int=0) -> str | LiteralString:
+
+# FUNCTION - format_extension
+def format_extension(ext, indent: int = 0) -> str | LiteralString:
     """
-    Format an X.509 extension into a human-readable string. (ro)
+    Format an X.509 extension into a human-readable string.
 
     This function identifies the type of the extension and extracts its
     values. It supports various types like Basic Constraints, Key Usage,
@@ -72,11 +75,11 @@ def format_extension(ext, indent:int=0) -> str | LiteralString:
     """
     val = ext.value
     name = ext.oid._name
-    inden:str = " "*4*indent
+    inden: str = " " * 4 * indent
 
     if isinstance(val, x509.BasicConstraints):
         return (
-            f"{inden}{name}:\n{inden*2} CA={'Yes' if val.ca else 'No'}, "
+            f"{inden}{name}:\n{inden * 2} CA={'Yes' if val.ca else 'No'}, "
             f"path_length={val.path_length}"
         )
 
@@ -100,41 +103,41 @@ def format_extension(ext, indent:int=0) -> str | LiteralString:
         used = ", ".join(usages)
         return f"{inden}{name}:\n{inden * 2} {used}"
 
-
-
-    if hasattr(val,"_usages"):
+    if hasattr(val, "_usages"):
         ret_val = ", ".join([item._name for item in val._usages])
         return f"{inden}{name}:\n{inden * 2} {ret_val}"
 
-    if name=="authorityKeyIdentifier":
+    if name == "authorityKeyIdentifier":
         return f"{inden}{name}:\n{inden * 2} {val.key_identifier}"
 
     if hasattr(val, "_descriptions"):
-        ret_val = f"\n{inden*2} ".join(
+        ret_val = f"\n{inden * 2} ".join(
             [
                 ": ".join((use.access_method._name, use.access_location.value))
                 for use in val._descriptions
             ]
         )
         return f"{inden}{name}:\n{inden * 2} {ret_val}"
-        
 
     if name == "cRLDistributionPoints":
         ret_val = f"\n{inden * 2}".join(
             [item.value for use in val._distribution_points for item in use.full_name]
         )
         return f"{inden}{name}:\n{inden * 2} {ret_val}"
-        
-    if name== "subjectKeyIdentifier":
+
+    if name == "subjectKeyIdentifier":
         return f"{inden}{name}:\n{inden * 2} {val.digest}"
 
     return f"{name}: {val}"
+
+
 # !FUNCTION - format_extension
+
 
 # FUNCTION - get_cert_text
 def get_cert_text(pem_path: str) -> str:
     """
-    Return a human-readable summary of a certificate file. (ro)
+    Return a human-readable summary of a certificate file.
 
     This function reads a certificate from the disk and extracts its
     core metadata. It provides a text representation of the subject,
@@ -165,12 +168,15 @@ def get_cert_text(pem_path: str) -> str:
         lines.append(format_extension(ext, indent=1))
 
     return "\n".join(lines)
+
+
 # !FUNCTION - get_cert_text
 
+
 # FUNCTION - get_cert_text_from_cert
-def get_cert_text_from_cert(pem_bytes: bytes) -> str:
+def get_cert_text_from_cert(pem_bytes: x509.Certificate) -> str:
     """
-    Return a human-readable summary from a certificate object. (ro)
+    Return a human-readable summary from a certificate object.
 
     This function extracts core metadata from an existing X.509
     certificate object and formats it into a text summary. It includes
@@ -185,7 +191,7 @@ def get_cert_text_from_cert(pem_bytes: bytes) -> str:
     """
     # cert_bytes = pem_bytes
     # cert = x509.load_pem_x509_certificate(cert_bytes)
-    cert=pem_bytes
+    cert: x509.Certificate = pem_bytes
 
     lines = [
         f"Subject:\n\t {cert.subject.rfc4514_string()}",
@@ -203,15 +209,19 @@ def get_cert_text_from_cert(pem_bytes: bytes) -> str:
         lines.append(format_extension(ext, indent=1))
 
     return "\n".join(lines)
+
+
 # !FUNCTION - get_cert_text_from_cert
 
-def report_error(e:BaseException) -> None:
+
+def report_error(e: BaseException) -> None:
     """
     Print an exception to the standard error stream.
 
     :param e: The exception instance to report.
     """
     print(e, file=sys.stderr)
+
 
 def print_error(e: BaseException) -> None:
     """
@@ -222,9 +232,8 @@ def print_error(e: BaseException) -> None:
     print(e)
 
 
-if __name__ == "__main__": # pragma: no cover
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
 
     be_verbose = False
     be_verbose = True
@@ -232,11 +241,11 @@ if __name__ == "__main__": # pragma: no cover
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
-    
+
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_file = testfiles_dir / "get_started_utils.rst"
-    
+
     if test_file.exists():
         print(f"--- Running Doctest for {test_file.name} ---")
         doctestresult = testfile(

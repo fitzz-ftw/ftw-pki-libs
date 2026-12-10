@@ -2,6 +2,33 @@
 
 >>> import sys
 
+>>> from ftwpki.baselibs._cli_parser import BaseArguments
+>>> from ftwpki.baselibs._cli_parser import _HELP
+
+>>> _HELP["test"] = {"countryName":{"en": "testhelp"}}
+
+>>> class WrongArg(BaseArguments):
+...    __slots__={"country_name",}
+...    helpid=["test"] 
+...    arg_data = {
+...        "country_name": {
+...            "flags": ["-C", "--countryName"],
+...            "kws": {
+...                "default": "",
+...                "sub_parser": "dn",
+...                "type":"int",
+...                 "action": "store_true",
+...            },
+...            "pre": {},
+...        }}
+...
+...    def __init__(self):
+...       super().__init__()
+...       self.country_name:str = ""
+
+>>> wa = WrongArg()
+>>> wa.setup_args()
+
 >>> from ftwpki.baselibs._cli_parser import CertImportArguments
 
 >>> ciargs = CertImportArguments() #doctest:-SKIP
@@ -316,6 +343,7 @@ conf_file='.'
 countryName=''
 dnsubject={}
 email=''
+email_addresses=[]
 host_names=[]
 ip_addresses=[]
 key_name=''
@@ -325,7 +353,8 @@ organizationalUnitName=''
 password=''
 pki_name=''
 privatdir=''
-stateOrProvinceName='')
+stateOrProvinceName=''
+uris=[])
 
 >>> cs_csr_args.get_types() #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
 {'commonName': 
@@ -343,36 +372,41 @@ stateOrProvinceName='')
  'email': 
   {'kws': 
     {'type': <class 'str'>}}, 
+ 'email_addresses': 
+  {'kws': 
+    {'type': <class 'str'>}}, 
  'host_names': 
   {'kws': 
     {'type': <class 'str'>}}, 
  'ip_addresses': 
   {'kws': 
     {'type': <class 'str'>}}, 
-'key_name': 
+ 'key_name': 
   {'kws': 
     {'type': <class 'str'>}}, 
-'localityName': 
+ 'localityName': 
   {'kws': 
     {'type': <class 'str'>}}, 
-'organizationName': 
+ 'organizationName': 
   {'kws': 
     {'type': <class 'str'>}}, 
-'organizationalUnitName': 
+ 'organizationalUnitName': 
   {'kws': 
     {'type': <class 'str'>}}, 
-'password': 
+ 'password': 
   {'kws':
     {'type': <class 'str'>}}, 
-'pki_name': 
+ 'pki_name': 
   {'kws': 
     {'type': <class 'str'>}}, 
-'privatdir': 
+ 'privatdir': 
   {'kws': 
     {'type': <class 'str'>}}, 
-'stateOrProvinceName': 
+ 'stateOrProvinceName': 
   {'kws': 
-  {'type': <class 'str'>}}}
+    {'type': <class 'str'>}},
+ 'uris': {'kws': 
+    {'type': <class 'str'>}}}
 
 >>> cs_csr_args.arguments
 []
@@ -457,10 +491,24 @@ stateOrProvinceName='')
  (['-dns', '--host-name'], 
   {'action': 'append', 
    'default': [], 
-   'sub_parser': 'dn', 
+   'sub_parser': 'san', 
    'type': <class 'str'>, 
    'help': 'Hostname(s) or FQDN(s) associated with the certificate. Can be specified multiple times.', 
-   'dest': 'host_names'}), 
+   'dest': 'host_names'}),
+ (['-e', '--email'], 
+  {'action': 'append', 
+  'default': [], 
+  'sub_parser': 'san', 
+  'type': <class 'str'>, 
+  'help': 'Email addresses to include in the certificate. Can be specified multiple times.', 
+  'dest': 'email_addresses'}), 
+ (['--uri'], 
+  {'action': 'append', 
+   'default': [], 
+   'sub_parser': 'san', 
+   'type': <class 'str'>, 
+   'help': 'Adds a URI as a Subject Alternative Name (SAN) to the certificate (e.g., for services, profiles, or organization-specific identities).', 
+   'dest': 'uris'}),
  (['--password'], 
   {'type': <class 'str'>, 
    'help': 'Password for protecting the private key. Note: Avoid using this for server-side automated deployments.', 
@@ -596,3 +644,6 @@ Fragment 'CN:Mein Name' does not contain '=' (Expected format: Key=Value)
 
 >>> from ftwpki.baselibs._cli_parser import CSRMultiSigningArguments
 >>> csr_multi_args = CSRMultiSigningArguments()
+
+>>> from ftwpki.baselibs._cli_parser import PackArguments
+>>> pack_args = PackArguments()

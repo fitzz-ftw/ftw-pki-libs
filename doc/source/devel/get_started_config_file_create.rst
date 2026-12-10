@@ -75,12 +75,16 @@ private_keys = "#zip#"
 passphrases  = "#config#.private"
 policies     = "#zip#"
 zip          = "#config#.private"
+ossl-db      = "db"
+pki-zodb     = "pkidb"
 <BLANKLINE>
 [intermediate]
 private_keys = "#zip#"
 passphrases  = "#config#.private"
 policies     = "#zip#"
 zip          = "#config#.private"
+ossl-db      = "db"
+pki-zodb     = "pkidb"
 <BLANKLINE>
 <BLANKLINE>
 

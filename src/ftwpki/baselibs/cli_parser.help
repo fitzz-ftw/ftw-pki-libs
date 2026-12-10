@@ -38,6 +38,10 @@ en = "Email address where the signed certificate will be sent."
 en = "IP address(es) to include in the certificate. Can be specified multiple times."
 [servclientcsr.host_names]
 en = "Hostname(s) or FQDN(s) associated with the certificate. Can be specified multiple times."
+[servclientcsr.email_addresses]
+en = "Email addresses to include in the certificate. Can be specified multiple times."
+[servclientcsr.uris]
+en = "Adds a URI as a Subject Alternative Name (SAN) to the certificate (e.g., for services, profiles, or organization-specific identities)."
 [servclientcsr.password]
 en = "Password for protecting the private key. Note: Avoid using this for server-side automated deployments."
 

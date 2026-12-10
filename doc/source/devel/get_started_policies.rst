@@ -205,13 +205,20 @@ User-Policies unterscheiden zwischen DNS-Namen und E-Mail-Adressen (RFC822Name).
 >>> policy = UserPolicy()
 >>> extensions = policy.get_extensions(**san_ext)
 
-
 >>> san, _ = extensions[3]
+
+
 
 Prüfung der unterschiedlichen Typen (RFC822 vs DNS)
 
 >>> for name in san: # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
 ...     print(f"{type(name).__name__}: {name.value}")
+DNSName: desktop-01.org
+IPAddress: 192.168.20.1
+UniformResourceIdentifier: https://example.org/profile#admin
+RegisteredID: <ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>
+DirectoryName: <Name(...)>
+
 DNSName: desktop-01.org
 IPAddress: 192.168.20.1
 RFC822Name: admin@example.org
@@ -220,6 +227,33 @@ RegisteredID: <ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>
 DirectoryName: <Name(...)>
 
 DirectoryName: <Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>
+
+>>> san_obj = x509.SubjectAlternativeName(san)
+
+>>> policy.extract_san_kwargs_from_extension(san_obj) #doctest: +NORMALIZE_WHITESPACE
+{'dns_names': ['desktop-01.org'], 
+ 'ip_addresses': ['192.168.20.1'], 
+ 'uris': ['https://example.org/profile#admin'], 
+ 'oids': [<ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>], 
+ 'directory_names': [<Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>]}
+
+>>> san_ext_dns={"emails": ["admin@example.org",], 
+...     "ip_addresses": ["192.168.20.1"],
+...     "uris": ["https://example.org/profile#admin"],
+...     "oids": [x509.ObjectIdentifier("1.2.3.4.5.6"),],
+...     "directory_names": [dirname_entry],}
+
+>>> extensions_dns = policy.get_extensions(**san_ext_dns)
+
+>>> san_dns, _ = extensions_dns[3]
+>>> san_obj_dns = x509.SubjectAlternativeName(san_dns)
+
+>>> policy.extract_san_kwargs_from_extension(san_obj_dns) #doctest: +NORMALIZE_WHITESPACE
+{'ip_addresses': ['192.168.20.1'], 
+ 'uris': ['https://example.org/profile#admin'], 
+ 'oids': [<ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>], 
+ 'directory_names': [<Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>]}
+
 
 >>> empty_ext= policy.get_extensions(ip_addresses=[])
 
@@ -241,3 +275,12 @@ DirectoryName: <Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>
 >>> any("SubjectAlternativeName" in str(type(ext)) for ext, _ in empty_ext)
 False
 
+>>> from ftwpki.baselibs.policies import OCSPPolicy
+>>> ocs_policy = OCSPPolicy()
+>>> extensions = ocs_policy.get_extensions(dns_names=["node-7.cluster.local","192.168.20.4"])
+>>> no_extensions = ocs_policy.get_extensions()
+
+>>> from ftwpki.baselibs.policies import CrlSignPolicy
+>>> crl_sign_policy = CrlSignPolicy()
+>>> extensions = crl_sign_policy.get_extensions(dns_names=["node-7.cluster.local","192.168.20.4"])
+>>> no_extensions = crl_sign_policy.get_extensions()

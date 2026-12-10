@@ -222,6 +222,24 @@ IntermedPKIConfig(Path=.../ftwpki/pkiconfig.toml)
 >>> intermed2_conf=IntermedPKIConfig()
 
 
+>>> intermed2_conf.current_configfile_entries # doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
+{'private_keys': '#zip#', 
+ 'zip': '#config#.private', 
+ 'certs': '#zip#', 
+ 'chains': '#zip#', 
+ 'passphrases': '#config#.private', 
+ 'policies': '#zip#', 
+ 'ossl-db': 'db', 
+ 'pki-zodb': 'pkidb', 
+ 'config_path': '#config#', 
+ 'data_path': '#data#'}
+
+>>> intermed2_conf.ossl_db_path.as_posix() # doctest: +ELLIPSIS
+'...testhome/testoutput/db'
+
+>>> intermed2_conf.pki_zodb_path.as_posix() # doctest: +ELLIPSIS
+'...testhome/testoutput/pkidb'
+
 >> env.clean_home()
 >>> env.teardown()
 

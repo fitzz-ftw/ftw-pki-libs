@@ -411,7 +411,8 @@ autosummary_context = {}
 
 inherit_diagramm: list[str] = ["ftwpki.baselibs.exceptions",
                                "ftwpki.baselibs.policies",
-                               "ftwpki.baselibs.cli_parser"]
+                               "ftwpki.baselibs.cli_parser",
+                               "ftwpki.baselibs.configuration"]
 exclude_inherit_diagramm: list[str] = []
 
 class_extention_context = {

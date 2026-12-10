@@ -1,0 +1,29 @@
+# Ruff-Konfiguration speziell für Docstring- und Dokumentationsprüfungen
+
+# Optional: Falls die Datei in einem Unterordner liegt oder projektspezifisch greifen soll
+target-version = "py311"
+
+[lint]
+# Aktiviere standardmäßig Pycodestyle/Pyflakes nicht, sondern konzentriere dich rein auf D (Pydocstyle)
+select = [
+    "D",
+    "D213",
+    "PTH",
+    "RUF013", # PEP 484 prohibits implicit Optional
+]
+
+# Gezieltes Ausschalten von Regeln, die das Layout zerstören oder nicht gewollt sind
+ignore = [
+    "D203", # 1 blank line required before class docstring (widerspricht oft D211 / PEP 257)
+    "D401", # First line should be in imperative mood (optional, falls du beschreibende Docstrings bevorzugst)
+    "D205", # 1 blank line required between summary line and description
+    "D400", # First line should end with a period
+    "D104", # Missing docstring in public package
+]  
+
+extend-safe-fixes=[
+    "D200", # One-line docstring should fit on one line
+]
+[lint.pydocstyle]
+# Falls du dich an einem bestimmten Stil orientieren möchtest (z.B. "pep257" oder "google")
+convention = "pep257"

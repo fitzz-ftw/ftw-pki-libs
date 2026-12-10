@@ -9,7 +9,7 @@ CLI Argument Parsing Utilities
 This module provides specialized ArgumentParser subclasses for PKI
 operations. It handles the extraction of Distinguished Name (DN)
 attributes, certificate signing policies, and import configurations from
-command-line arguments. (rw)
+command-line arguments. 
 
 Main Features:
     * Custom actions for OpenSSL-style subject strings.
@@ -49,7 +49,7 @@ ALIAS_MAP = {
     "OU": "organizationalUnitName",
 }
 """
-Mapping of short CLI aliases to long X.509 attribute names. (ro)
+Mapping of short CLI aliases to long X.509 attribute names. 
 
 This dictionary translates common OpenSSL-style abbreviations (e.g., 'CN') 
 into the full identifiers used by the cryptography library and the 
@@ -63,7 +63,13 @@ argument synchronization.
 HELP_FILE = Path(__file__).parent.joinpath("cli_parser.help")
 
 
-def load_help_entries(constance: dict[str, Any], help_file: Path):
+def load_help_entries(constance: dict[str, Any], help_file: Path) -> None:
+    """
+    Loads help entries from a serialized file and updates the provided dictionary.
+
+    :param constance: The dictionary to be updated with loaded help entries.
+    :param help_file: The path to the help file containing the serialized data.
+    """
     # if not constance:
     with help_file.open("rb") as f:
         constance.update(load(f))
@@ -114,8 +120,8 @@ class ParserHelp:
         :param arg_dest_name: The destination name of the argument.
         :returns: The help string for the specified language or an empty string.
         """
-        ret = self._help.get(arg_dest_name, "") # type: ignore
-        return ret.get(self._lang, "en") if ret else ret # type: ignore
+        ret = self._help.get(arg_dest_name, "")  # type: ignore
+        return ret.get(self._lang, "en") if ret else ret  # type: ignore
 
     def __call__(self, arg_dest_name: str) -> str:
         """
@@ -179,7 +185,7 @@ class AutoHelpParserMixin:
         is_required = kwargs.get("required", False)
         kwargs["help"] = kwargs["help"].format(required="(Required)" if is_required else "")
 
-        super().add_argument(*args, **kwargs) # type: ignore
+        super().add_argument(*args, **kwargs)  # type: ignore
 
     def _get_dest_from_args(self, args):
         """
@@ -199,29 +205,30 @@ class AutoHelpParserMixin:
 
 
 # class AutoHelpGroup(AutoHelpParserMixin, _ArgumentGroup):
-    # """
-    # Custom ArgumentGroup that inherits help automation.
+# """
+# Custom ArgumentGroup that inherits help automation.
 
-    # Allows groups to handle their own help string formatting seamlessly.
-    # """
+# Allows groups to handle their own help string formatting seamlessly.
+# """
 
-    # def __init__(self, container, *args, **kwargs):
-    #     """
-    #     Initialize the argument group and link help functionality from container.
+# def __init__(self, container, *args, **kwargs):
+#     """
+#     Initialize the argument group and link help functionality from container.
 
-    #     :param container: The parent container (usually an ArgumentParser) providing the help system.
-    #     :param args: Positional arguments for the base class constructor.
-    #     :param kwargs: Keyword arguments for the base class constructor.
-    #     """
-    #     super().__init__(container, *args, **kwargs)
-    #     # Die Gruppe holt sich das ParserHelp Objekt vom Container (Parser)
-    #     self._help = container._help
+#     :param container: The parent container (usually an ArgumentParser) providing the
+#           help system.
+#     :param args: Positional arguments for the base class constructor.
+#     :param kwargs: Keyword arguments for the base class constructor.
+#     """
+#     super().__init__(container, *args, **kwargs)
+#     # Die Gruppe holt sich das ParserHelp Objekt vom Container (Parser)
+#     self._help = container._help
 
 
 # CLASS - SubjAction
 class SubjAction(Action):
     """
-    Argparse Action for parsing OpenSSL-style subject strings. (rw)
+    Argparse Action for parsing OpenSSL-style subject strings. 
 
     This action converts a string like '/C=DE/CN=Example' into a dictionary
     of Distinguished Name attributes, mapping short aliases to long
@@ -231,7 +238,7 @@ class SubjAction(Action):
     @staticmethod
     def _parse_subj_string(subj_str: str) -> dict[str, str]:
         """
-        Parse a subject string into a normalized dictionary. (rw)
+        Parse a subject string into a normalized dictionary. 
 
         :param subj_str: The raw subject string (e.g., from -subj).
         :raises ValueError: If a fragment does not follow the 'Key=Value' format.
@@ -261,7 +268,7 @@ class SubjAction(Action):
         option_string: str | None = None,
     ):
         """
-        Execute the action during argument parsing. (rw)
+        Execute the action during argument parsing. 
 
         :raises ArgumentError: If the subject string format is invalid.
         """
@@ -278,7 +285,7 @@ class SubjAction(Action):
 # CLASS - ArgparseFix311
 class ArgparseFix311(ArgumentParser):
     """
-    Custom ArgumentParser to fix Python 3.11 specific behaviors. (rw)
+    Custom ArgumentParser to fix Python 3.11 specific behaviors. 
 
     Ensures that errors consistently raise ArgumentError instead of
     exiting the process, which is critical for library usage and testing.
@@ -286,7 +293,7 @@ class ArgparseFix311(ArgumentParser):
 
     def error(self, message):
         """
-        Handle parsing errors by raising ArgumentError. (rw)
+        Handle parsing errors by raising ArgumentError. 
 
         :param message: The error message to report.
         :raises ArgumentError: Always raises to prevent SystemExit.
@@ -297,7 +304,7 @@ class ArgparseFix311(ArgumentParser):
 
     def exit(self, status=0, message=None):
         """
-        Intercept exit calls to maintain control flow. (rw)
+        Intercept exit calls to maintain control flow. 
 
         :param status: Exit status code.
         :param message: Optional error message.
@@ -310,12 +317,10 @@ class ArgparseFix311(ArgumentParser):
 # !CLASS - ArgparseFix311
 
 
-
-
 # CLASS - DistinguishedNameParser
 class DistinguishedNameParser(AutoHelpParserMixin, ArgparseFix311):
     """
-    Parser for X.509 Distinguished Name attributes. (rw)
+    Parser for X.509 Distinguished Name attributes. 
 
     This class handles individual DN flags (like -CN, -O) as well as
     combined subject strings (-subj) and TOML configuration files.
@@ -331,7 +336,7 @@ class DistinguishedNameParser(AutoHelpParserMixin, ArgparseFix311):
         exit_on_error: bool = False,
         **kwargs,
     ) -> None:
-        """Initialize the DN parser with default PKI arguments. (rw)"""
+        """Initialize the DN parser with default PKI arguments."""
         self._preparser: bool = not kwargs.get("add_help", True)
         args = [
             prog,
@@ -345,7 +350,7 @@ class DistinguishedNameParser(AutoHelpParserMixin, ArgparseFix311):
             self._setup_parser()
 
     def _setup_parser(self) -> None:
-        """Configure the available CLI arguments for DN attributes. (rw)"""
+        """Configure the available CLI arguments for DN attributes."""
         help = self._help
 
         self.dn = self.add_argument_group("Destinguish Name Entires")
@@ -393,7 +398,7 @@ class DistinguishedNameParser(AutoHelpParserMixin, ArgparseFix311):
 
     def sync_arguments(self, parsed_args: DistinguishedNameProtocol) -> DistinguishedNameProtocol:
         """
-        Synchronize individual DN flags with the dnsubject dictionary. (rw)
+        Synchronize individual DN flags with the dnsubject dictionary. 
 
         :param parsed_args: The namespace object containing parsed attributes.
         :returns: The updated protocol-compliant object.
@@ -414,7 +419,7 @@ class DistinguishedNameParser(AutoHelpParserMixin, ArgparseFix311):
         self, args: list[str] | None = None, namespace: Namespace | None = None
     ) -> DistinguishedNameProtocol:
         """
-        Parse CLI arguments and return a synchronized DN protocol object. (rw)
+        Parse CLI arguments and return a synchronized DN protocol object. 
 
         :param args: List of argument strings.
         :param namespace: Existing namespace to populate.
@@ -441,7 +446,7 @@ def get_dn_parser() -> DistinguishedNameParser:
 # CLASS - CSRParser
 class CSRParser(DistinguishedNameParser):
     """
-    Parser for Certificate Signing Request (CSR) parameters. (rw)
+    Parser for Certificate Signing Request (CSR) parameters. 
 
     Extends DN parsing with arguments for key management and storage paths.
     """
@@ -460,7 +465,7 @@ class CSRParser(DistinguishedNameParser):
             self._setup_parser()
 
     def _setup_parser(self) -> None:
-        """Configure additional arguments for CSR key paths. (rw)"""
+        """Configure additional arguments for CSR key paths."""
         super()._setup_parser()
         self.add_argument(
             "--conf-file",
@@ -485,7 +490,7 @@ class CSRParser(DistinguishedNameParser):
         self, args: list[str] | None = None, namespace: Namespace | None = None
     ) -> CSRProtocol:
         """
-        Parse arguments and return a CSR protocol object. (rw)
+        Parse arguments and return a CSR protocol object. 
 
         :param args: List of argument strings to parse.
         :param namespace: An optional Namespace object.
@@ -514,7 +519,7 @@ def get_csr_parser() -> CSRParser:
 # CLASS - ServerClientCSRParser
 class ServerClientCSRParser(CSRParser):
     """
-    Parser for server and client certificate signing requests. (ro)
+    Parser for server and client certificate signing requests. 
 
     This class extends the basic CSR parser to include network-specific
     arguments like email, IP addresses, and hostnames.
@@ -537,9 +542,9 @@ class ServerClientCSRParser(CSRParser):
             self._setup_parser()
 
     @property
-    def mandantory_san(self)->bool:
+    def mandantory_san(self) -> bool:
         """
-        Check if Subject Alternative Names are mandatory. (rw)
+        Check if Subject Alternative Names are mandatory. 
 
         :param value: The boolean value to set.
         :returns: True if SAN entries are required, False otherwise.
@@ -547,15 +552,14 @@ class ServerClientCSRParser(CSRParser):
         return self._mandantory_san
 
     @mandantory_san.setter
-    def mandantory_san(self, value:bool):
+    def mandantory_san(self, value: bool):
         """
-        Check if Subject Alternative Names are mandatory. (rw)
+        Check if Subject Alternative Names are mandatory. 
 
         :param value: The boolean value to set.
         :returns: True if SAN entries are required, False otherwise.
         """
         self._mandantory_san = value
-
 
     def _setup_parser(self) -> None:
         """
@@ -620,14 +624,14 @@ def get_server_client_csr_parser() -> ServerClientCSRParser:
 # CLASS - PolicyParser
 class PolicyParser(AutoHelpParserMixin, ArgparseFix311):
     """
-    Parser for certificate issuance policies. (rw)
+    Parser for certificate issuance policies. 
 
     Defines how individual DN fields should be treated during signing
     (e.g., match, optional, supplied).
     """
 
     def __init__(self, *args, run_setup: bool = True, **kwargs) -> None:
-        """Initialize the policy parser. (rw)"""
+        """Initialize the policy parser."""
         self._preparser: bool = not kwargs.get("add_help", True)
         kwargs.setdefault("exit_on_error", False)
         super().__init__(*args, help_id="policy", **kwargs)
@@ -635,7 +639,7 @@ class PolicyParser(AutoHelpParserMixin, ArgparseFix311):
             self._setup_parser()
 
     def _setup_parser(self) -> None:
-        """Configure arguments for policy constraint settings. (rw)"""
+        """Configure arguments for policy constraint settings."""
         self.dn_pol = self.add_argument_group("DN Security Policies")
         self.fields = {
             "C": "countryName",
@@ -675,7 +679,7 @@ class PolicyParser(AutoHelpParserMixin, ArgparseFix311):
         self, args: list[str] | None = None, namespace: Namespace | None = None
     ) -> PolicyProtocol:
         """
-        Parse and aggregate policy constraints into a dictionary. (rw)
+        Parse and aggregate policy constraints into a dictionary. 
 
         :returns: An object following the PolicyProtocol.
         """
@@ -701,7 +705,7 @@ def get_policy_parser() -> PolicyParser:
 # CLASS - CSRSigningParser
 class CSRSigningParser(PolicyParser):
     """
-    Parser for certificate signing operations. (rw)
+    Parser for certificate signing operations. 
 
     Handles CA keys, validity periods, and the path to the CSR file.
     """
@@ -721,7 +725,7 @@ class CSRSigningParser(PolicyParser):
             self._setup_parser()
 
     def _setup_parser(self) -> None:
-        """Configure additional arguments for CSR key paths. (rw)"""
+        """Configure additional arguments for CSR key paths."""
         super()._setup_parser()
         self.add_argument("-k", "--key", "--key-name", dest="key_name", help=self._help("key_name"))
         # self.add_argument("-k", "--key", "--private-key", dest="private_key")
@@ -732,7 +736,7 @@ class CSRSigningParser(PolicyParser):
             "--certificate",
             dest="certificate",
             default="",
-            required= True if not self._preparser else False,
+            required=True if not self._preparser else False,
             help=self._help("certificate"),  # "Certificate used to sign the CSR.",
         )
         self.add_argument(
@@ -770,7 +774,7 @@ class CSRSigningParser(PolicyParser):
         self, args: list[str] | None = None, namespace: Namespace | None = None
     ) -> SignParserProtocol:
         """
-        Parse arguments and return a CSR protocol object. (rw)
+        Parse arguments and return a CSR protocol object. 
 
         :param args: List of argument strings to parse.
         :param namespace: An optional Namespace object.
@@ -797,9 +801,7 @@ def get_csr_signing_parser() -> CSRSigningParser:
 
 # CLASS - CSRMultiSigningParser
 class CSRMultiSigningParser(CSRSigningParser):
-    """
-    Parser for signing operations involving multiple policy types. (rw)
-    """
+    """Parser for signing operations involving multiple policy types."""
 
     def __init__(self, *args, run_setup: bool = True, **kwargs):
         """
@@ -817,7 +819,7 @@ class CSRMultiSigningParser(CSRSigningParser):
 
     def _setup_parser(self) -> None:
         """
-        Add policy type selection to the signing parser. (rw)
+        Add policy type selection to the signing parser. 
 
         :raises argparse.ArgumentError: If an argument conflict occurs.
         """
@@ -835,7 +837,7 @@ class CSRMultiSigningParser(CSRSigningParser):
         self, args: list[str] | None = None, namespace: Namespace | None = None
     ) -> MultiSignParserProtocol:
         """
-        Parse arguments and return a multi-policy signing object. (rw)
+        Parse arguments and return a multi-policy signing object. 
 
         :param args: List of strings to parse.
         :param namespace: An optional Namespace object.
@@ -859,9 +861,7 @@ def get_csr_multi_sign_parser() -> CSRMultiSigningParser:
 
 # CLASS - CertImportParser
 class CertImportParser(AutoHelpParserMixin, ArgparseFix311):
-    """
-    Parser for importing certificates from encrypted archives. (rw)
-    """
+    """Parser for importing certificates from encrypted archives."""
 
     def __init__(
         self,
@@ -874,7 +874,7 @@ class CertImportParser(AutoHelpParserMixin, ArgparseFix311):
         argument_default="",
         **kwargs,
     ) -> None:
-        """Initialize the import parser. (rw)"""
+        """Initialize the import parser."""
         self._preparser: bool = not kwargs.get("add_help", True)
         args = [
             prog,
@@ -888,7 +888,7 @@ class CertImportParser(AutoHelpParserMixin, ArgparseFix311):
             self._setup_parser()
 
     def _setup_parser(self) -> None:
-        """Configure positional and required key arguments for import. (rw)"""
+        """Configure positional and required key arguments for import."""
         self.add_argument(
             "enc_zipfile",
             metavar="encrypted-zip-file",
@@ -906,7 +906,7 @@ class CertImportParser(AutoHelpParserMixin, ArgparseFix311):
         self, args: list[str] | None = None, namespace: Namespace | None = None
     ) -> CertImportProtocol:
         """
-        Parse arguments and return a certificate import object. (rw)
+        Parse arguments and return a certificate import object. 
 
         :returns: An object following the CertImportProtocol.
         """
@@ -930,9 +930,7 @@ def get_cert_import_parser() -> CertImportParser:
 
 # CLASS - IntermedImportParser
 class IntermedImportParser(CertImportParser):
-    """
-    Parser for importing intermediate CA certificates. (rw)
-    """
+    """Parser for importing intermediate CA certificates."""
 
     def __init__(self, *args, run_setup: bool = True, **kwargs):
         """
@@ -948,7 +946,7 @@ class IntermedImportParser(CertImportParser):
             self._setup_parser()
 
     def _setup_parser(self) -> None:
-        """Add passphrase and policy options for intermediate import. (rw)"""
+        """Add passphrase and policy options for intermediate import."""
         self.add_argument("passphrase_file", help="Name of the file with the passphrase")
         super()._setup_parser()
         self.add_argument(
@@ -969,7 +967,7 @@ class IntermedImportParser(CertImportParser):
         self, args: list[str] | None = None, namespace: Namespace | None = None
     ) -> IntermedImportProtocol:
         """
-        Parse arguments and return an intermediate import object. (rw)
+        Parse arguments and return an intermediate import object. 
 
         :param args: List of strings to parse.
         :param namespace: An optional Namespace object.

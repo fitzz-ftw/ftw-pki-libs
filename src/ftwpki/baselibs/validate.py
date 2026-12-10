@@ -7,7 +7,7 @@ validate
 ===============================
 
 This module provides validation logic for Distinguished Names, certificate
-validity periods, and URI formatting. (rw)
+validity periods, and URI formatting. 
 """
 
 from datetime import datetime, timedelta, timezone
@@ -23,7 +23,7 @@ from ftwpki.baselibs.protocols import PolicyType
 
 class ValidatorDN:
     """
-    Validates Distinguished Name attributes of a CSR against a CA policy. (rw)
+    Validates Distinguished Name attributes of a CSR against a CA policy. 
 
     The validation uses an issuer_dn as a reference for 'match' operations.
     """
@@ -36,7 +36,7 @@ class ValidatorDN:
 
     def __init__(self, policy: dict[str, PolicyType], issuer_dn: dict[str, str]):
         """
-        Initialize the DN validator. (rw)
+        Initialize the DN validator. 
 
         :param policy: Mapping of attribute names to validation modes.
         :param issuer_dn: The DN of the issuing CA (reference for 'match').
@@ -44,9 +44,9 @@ class ValidatorDN:
         self._policy = policy
         self._issuer_dn = issuer_dn
 
-    def validate(self, csr_dn: dict[str, str], raise_on_error:bool=True) -> ValidationResult:
+    def validate(self, csr_dn: dict[str, str], raise_on_error: bool = True) -> ValidationResult:
         """
-        Check the CSR's Distinguished Name against the policy rules. (ro)
+        Check the CSR's Distinguished Name against the policy rules.
 
         :param csr_dn: The Distinguished Name from the CSR.
         :returns: A ValidationResult containing success status and error list.
@@ -88,7 +88,7 @@ class ValidatorDN:
             return ValidationResult(True, [])
 
     def __repr__(self) -> str:
-        """Return the canonical string representation. (rw)"""
+        """Return the canonical string representation."""
         return f"{self.__class__.__name__}({self._policy})"
 
 
@@ -96,7 +96,7 @@ def validate_and_clamp_validity(
     ca_cert: x509.Certificate, requested_days: int
 ) -> ValidityDateCheckResult:
     """
-    Validate and restrict a requested validity period against a CA cert. (ro)
+    Validate and restrict a requested validity period against a CA cert.
 
     Ensures the issued certificate does not expire after the issuing CA.
 
@@ -128,7 +128,7 @@ def validate_and_clamp_validity(
 
 def validate_uri(uri: str, no_https: bool = False, uri_type: str = ""):
     """
-    Validate and normalize a URI string for X.509 extensions. (ro)
+    Validate and normalize a URI string for X.509 extensions.
 
     :param uri: The raw URI string (can include 'URI:' prefix).
     :param no_https: If True, rejects HTTPS schemes (prevents circularity).

@@ -34,7 +34,7 @@ from ftwpki.baselibs.utils import assert_is_pem_cert  # get_cert_text_from_cert
 # FUNCTION - Transport Identity
 def _get_transport_identity() -> x509.Name:
     """
-    Return the standardized identity for PKCS7 transport envelopes. (ro)
+    Return the standardized identity for PKCS7 transport envelopes. 
 
     This internal helper creates a specific X.509 Name object used to
     identify the transport service during the creation of PKCS7
@@ -50,7 +50,7 @@ def _get_transport_identity() -> x509.Name:
 # FUNCTION - Transport Serialnumber
 def _transportserialnumber() -> int:
     """
-    Return a static serial number for transport dummy certificates. (ro)
+    Return a static serial number for transport dummy certificates. 
 
     This internal helper generates a large, fixed integer used as a
     serial number for temporary certificates within transport envelopes.
@@ -68,7 +68,7 @@ def _transportserialnumber() -> int:
 # FUNCTION - Validate and Format Chain
 def validate_and_format_chain(*chain_parts: bytes) -> bytes:
     """
-    Validate multiple certificate parts and join them into a single chain. (ro)
+    Validate multiple certificate parts and join them into a single chain. 
 
     This function processes several byte-encoded certificate parts. It
     ensures each part is a valid PEM certificate, removes extra
@@ -94,7 +94,7 @@ def create_ephemeral_cert(
     signing_key: RSAPrivateKey,
 ) -> Certificate:
     """
-    Create a temporary X.509 certificate for PKCS7 operations. (rw)
+    Create a temporary X.509 certificate for PKCS7 operations. 
 
     This function generates a short-lived certificate used as a technical
     container for RSA keys. It is required by the PKCS7 API to identify
@@ -134,7 +134,7 @@ def encrypt_transport_package(
     **kwargs,
 ) -> bytes:
     """
-    Create an S/MIME encrypted ZIP package containing certificate data. (rw)
+    Create an S/MIME encrypted ZIP package containing certificate data. 
 
     This function bundles identity certificates, the root CA, and any
     intermediates into a compressed ZIP archive. The archive is then
@@ -190,7 +190,7 @@ def encrypt_transport_package(
 # FUNCTION - Decrypt Transport Package
 def decrypt_transport_package(encrypted_data: bytes, private_key: RSAPrivateKey) -> bytes:
     """
-    Decrypt a PKCS7 enveloped transport package. (rw)
+    Decrypt a PKCS7 enveloped transport package. 
 
     This function reverses the encryption of a transport package. It
     internally generates a temporary ephemeral certificate from the
@@ -218,7 +218,7 @@ def encrypt_bytedata(
     unencrypted_data: bytes, recipient_cert: x509.Certificate, ca_key: RSAPrivateKey
 ):
     """
-    Encrypt binary data into a PKCS7 envelope (S/MIME). (rw)
+    Encrypt binary data into a PKCS7 envelope (S/MIME). 
 
     This function wraps raw binary data in a secure PKCS7 container,
     making it compatible with 'openssl smime' commands. It uses an
@@ -253,7 +253,7 @@ def decrypt_bytedata(
     encrypted_data: bytes, recipient_key: RSAPrivateKey, recipient_cert: x509.Certificate
 ) -> bytes:
     """
-    Decrypt an S/MIME package to recover raw binary content. (rw)
+    Decrypt an S/MIME package to recover raw binary content. 
 
     This function processes PKCS7 enveloped data using the recipient's
     private key and certificate. It is specifically designed to extract

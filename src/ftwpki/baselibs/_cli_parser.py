@@ -9,7 +9,7 @@ CLI Argument Parsing Utilities
 This module provides specialized ArgumentParser subclasses for PKI
 operations. It handles the extraction of Distinguished Name (DN)
 attributes, certificate signing policies, and import configurations from
-command-line arguments. (rw)
+command-line arguments.
 
 Main Features:
     * Custom actions for OpenSSL-style subject strings.
@@ -39,7 +39,7 @@ ALIAS_MAP = {
     "OU": "organizationalUnitName",
 }
 """
-Mapping of short CLI aliases to long X.509 attribute names. (ro)
+Mapping of short CLI aliases to long X.509 attribute names. 
 
 This dictionary translates common OpenSSL-style abbreviations (e.g., 'CN') 
 into the full identifiers used by the cryptography library and the 
@@ -54,6 +54,12 @@ HELP_FILE = Path(__file__).parent.joinpath("cli_parser.help")
 
 
 def load_help_entries(constance: dict[str, Any], help_file: Path) -> None:
+    """
+    Loads help entries from a serialized file and updates the provided dictionary.
+
+    :param constance: The dictionary to be updated with loaded help entries.
+    :param help_file: The path to the help file containing the serialized data.
+    """
     # if not constance:
     with help_file.open("rb") as f:
         constance.update(load(f))
@@ -70,13 +76,29 @@ load_help_entries(_HELP, HELP_FILE)
 LANG = "en"
 
 
-def parser_factory_creator(arg_type: type["BaseArguments"]) -> Callable[..., 'PKIBaseParser']:  
-    def parser_factory(pre_parser:bool=False, **kwargs) -> PKIBaseParser:
+def parser_factory_creator(arg_type: type["BaseArguments"]) -> Callable[..., "PKIBaseParser"]:
+    """
+    Creates and returns a parser factory function configured for a specific argument type.
+
+    :param arg_type: The argument configuration class used by the parser.
+    :returns: A factory function that instantiates a PKIBaseParser.
+    """
+
+    def parser_factory(pre_parser: bool = False, **kwargs) -> PKIBaseParser:
+        """
+        Instantiates and returns a PKIBaseParser configured with the target arguments.
+
+        :param pre_parser: Flag indicating whether to use a pre-parser.
+        :param kwargs: Additional keyword arguments for the parser.
+        :returns: The configured PKIBaseParser instance.
+        """
         kwargs["arg_conf"] = arg_type
         parser = PKIBaseParser(pre_parser=pre_parser, **kwargs)
         return parser
+
     parser_factory.__doc__ = f"Factory-Funktion für {arg_type.__name__}Parser."
     return parser_factory
+
 
 # CLASS - ParserHelp
 class ParserHelp:
@@ -133,7 +155,7 @@ class ParserHelp:
 # CLASS - SubjAction
 class SubjAction(Action):
     """
-    Argparse Action for parsing OpenSSL-style subject strings. (rw)
+    Argparse Action for parsing OpenSSL-style subject strings.
 
     This action converts a string like '/C=DE/CN=Example' into a dictionary
     of Distinguished Name attributes, mapping short aliases to long
@@ -143,7 +165,7 @@ class SubjAction(Action):
     @staticmethod
     def _parse_subj_string(subj_str: str) -> dict[str, str]:
         """
-        Parse a subject string into a normalized dictionary. (rw)
+        Parse a subject string into a normalized dictionary.
 
         :param subj_str: The raw subject string (e.g., from -subj).
         :raises ValueError: If a fragment does not follow the 'Key=Value' format.
@@ -173,7 +195,7 @@ class SubjAction(Action):
         option_string: str | None = None,
     ):
         """
-        Execute the action during argument parsing. (rw)
+        Execute the action during argument parsing.
 
         :raises ArgumentError: If the subject string format is invalid.
         """
@@ -189,12 +211,24 @@ class SubjAction(Action):
 
 # CLASS - KeyNames Mixin
 class KeyNames:
+    """Mixin class providing standard filename property conventions for keys."""
+
     @property
     def private_key(self) -> str:
+        """
+        The filename for the private key **(ro)**.
+
+        :returns: The formatted private key filename, or an empty string if no key name is set.
+        """
         return f"{self.key_name}.key.pem" if hasattr(self, "key_name") else ""  # type: ignore
 
     @property
     def public_key(self) -> str:
+        """
+        The filename for the public key **(ro)**.
+
+        :returns: The formatted public key filename, or an empty string if no key name is set.
+        """
         return f"{self.key_name}.pub.pem" if hasattr(self, "key_name") else ""  # type: ignore
 
 
@@ -203,11 +237,19 @@ class KeyNames:
 
 # CLASS - BaseArguments
 class BaseArguments:
+    """Base class for managing command-line argument configurations and definitions."""
+
     __slots__: list[str] = ["_arguments"]
     helpid: list[str] = []
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {}
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init_subclass__(cls, **kwargs) -> None:
+        """
+        Automatically called when a subclass is created, inheriting and merging slots,
+        help IDs, and argument data.
+        """
         super().__init_subclass__(**kwargs)
         base = cls.__base__ if cls.__base__ is not None else BaseArguments
         base_slots: list = base.__slots__.copy()
@@ -221,17 +263,27 @@ class BaseArguments:
         cls.helpid = base_helpid
 
     @property
-    def arguments(self) -> list[tuple[list[str], dict[str,Any]]]:
+    def arguments(self) -> list[tuple[list[str], dict[str, Any]]]:
+        """
+        The list of configured argument definitions **(ro)**.
+
+        :returns: A list of tuples containing flag lists and keyword argument dictionaries.
+        """
         if hasattr(self, "_arguments"):
             return self._arguments
         else:
             return []
 
-    def setup_args(self, pre_parser: bool = False):
+    def setup_args(self, pre_parser: bool = False) -> None:
+        """
+        Sets up and populates the argument definitions based on slot data and help structures.
+
+        :param pre_parser: Flag indicating whether to configure for a pre-parser.
+        """
         types = self.get_types()
         if hasattr(self, "_arguments"):
             del self._arguments
-        self._arguments:list[tuple[list[str], dict[str, Any]]] = []
+        self._arguments: list[tuple[list[str], dict[str, Any]]] = []
         pre: bool = pre_parser
         help = ParserHelp(self.helpid[0], _HELP)
         for helpname in self.helpid[1:]:
@@ -254,8 +306,12 @@ class BaseArguments:
             entry = (args, kwargs)
             self._arguments.append(entry)
 
+    def get_types(self) -> dict[str, dict[str, dict[str, type | str]]]:
+        """
+        Extracts and infers argument types from class slots.
 
-    def get_types(self):
+        :returns: A dictionary mapping argument names to their type configurations.
+        """
         values: dict[str, dict[str, dict[str, type | str]]] = {}
         for name in [arg for arg in self.__slots__ if not arg.startswith("_")]:
             if name == "dnsubject":
@@ -269,17 +325,16 @@ class BaseArguments:
                         type_hint = type(curr_type[0])
                 else:
                     type_hint = type(curr_type)
-                values[name] = {
-                    "kws": {"type": type_hint}
-                }  
+                values[name] = {"kws": {"type": type_hint}}
             del name
         return values
 
     def __repr__(self) -> str:
+        """Returns the string representation of the argument container instance."""
         names: list[str] = []
         self.__slots__.sort()
         for name in [arg for arg in self.__slots__ if not arg.startswith("_")]:
-            if name in ["dnsubject", "host_names", "ip_addresses"]:
+            if name in ["dnsubject", "host_names", "ip_addresses", "uris", "email_addresses"]:
                 names.append(f"{name}={getattr(self, name)}")
             else:
                 names.append(f"{name}='{getattr(self, name)}'")
@@ -297,9 +352,13 @@ class BaseArguments:
 
 # CLASS - PackArguments
 
-class PackArguments(BaseArguments,KeyNames):
+
+class PackArguments(BaseArguments, KeyNames):
+    """Arguments configuration for packing operations, including config and key names."""
+
     __slots__ = ["configname", "key_name"]
     helpid = ["package"]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "configname": {"flags": [], "kws": {}, "pre": {"nargs": "?"}},
         "key_name": {
@@ -308,18 +367,24 @@ class PackArguments(BaseArguments,KeyNames):
             "pre": {"required": False},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of PackArguments with default values."""
         super().__init__()
         self.configname: str = ""
         self.key_name: str = ""
+
 
 Pack: TypeAlias = PackArguments
 
 # !CLASS - PackArguments
 
+
 # CLASS - DistinguishedNameArguments
 class DistinguishedNameArguments(BaseArguments):
+    """Arguments configuration for Distinguished Name (DN) components and subject handling."""
+
     __slots__ = [
         "countryName",
         "stateOrProvinceName",
@@ -332,6 +397,7 @@ class DistinguishedNameArguments(BaseArguments):
     helpid: list[str] = [
         "desting-name",
     ]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "countryName": {
             "flags": ["-C", "--countryName"],
@@ -391,8 +457,10 @@ class DistinguishedNameArguments(BaseArguments):
             "pre": {},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of DistinguishedNameArguments with default values."""
         self.countryName: str = ""
         self.localityName: str = ""
         self.organizationName: str = ""
@@ -405,12 +473,11 @@ class DistinguishedNameArguments(BaseArguments):
         self,
     ) -> None:
         """
-        Synchronize individual DN flags with the dnsubject dictionary. (rw)
+        Synchronize individual DN flags with the dnsubject dictionary.
 
         :param parsed_args: The namespace object containing parsed attributes.
         :returns: The updated protocol-compliant object.
         """
-
         final_dn: dict[str, str] = self.dnsubject or {}
         args = DistinguishedNameArguments.__slots__.copy()
         args.remove("dnsubject")
@@ -447,8 +514,11 @@ class DistinguishedNameArguments(BaseArguments):
 
 DisNam: TypeAlias = DistinguishedNameArguments
 
+
 # CLASS - CSRArguments
 class CSRArguments(DistinguishedNameArguments, KeyNames):
+    """Arguments configuration for Certificate Signing Request (CSR) generation and parameters."""
+
     __slots__ = [
         "conf_file",
         "key_name",
@@ -458,6 +528,7 @@ class CSRArguments(DistinguishedNameArguments, KeyNames):
     helpid: list[str] = [
         "csrparser",
     ]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "conf_file": {
             "flags": ["--conf-file"],
@@ -484,8 +555,10 @@ class CSRArguments(DistinguishedNameArguments, KeyNames):
             "pre": {},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of CSRArguments with default values."""
         super().__init__()
         self.conf_file: Path = Path()
         self.key_name: str = ""
@@ -497,22 +570,24 @@ class CSRArguments(DistinguishedNameArguments, KeyNames):
 
 CSR: TypeAlias = CSRArguments
 
+
 # CLASS - ServerClientCSRArguments
 class ServerClientCSRArguments(CSRArguments):
-    __slots__ = [
-        "ip_addresses",
-        "host_names",
-        "password",
-        "email"
-    ]
+    """
+    Arguments configuration for server and client Certificate Signing Requests (CSR) with
+    SAN extensions.
+    """
+
+    __slots__ = ["ip_addresses", "host_names", "password", "email", "email_addresses", "uris"]
     helpid: list[str] = [
         "servclientcsr",
     ]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "email": {
             "flags": [],
             "kws": {},
-            "pre": {"nargs":"?"},
+            "pre": {"nargs": "?"},
         },
         "ip_addresses": {
             "flags": ["-ip", "--ip-address"],
@@ -528,7 +603,25 @@ class ServerClientCSRArguments(CSRArguments):
             "kws": {
                 "action": "append",
                 "default": [],
-                "sub_parser": "dn",
+                "sub_parser": "san",
+            },
+            "pre": {},
+        },
+        "email_addresses": {
+            "flags": ["-e", "--email"],
+            "kws": {
+                "action": "append",
+                "default": [],
+                "sub_parser": "san",
+            },
+            "pre": {},
+        },
+        "uris": {
+            "flags": ["--uri"],
+            "kws": {
+                "action": "append",
+                "default": [],
+                "sub_parser": "san",
             },
             "pre": {},
         },
@@ -538,21 +631,31 @@ class ServerClientCSRArguments(CSRArguments):
             "pre": {},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of ServerClientCSRArguments with default values."""
         super().__init__()
         self.ip_addresses: list[str] = []
         self.host_names: list[str] = []
+        self.email_addresses: list[str] = []
+        self.uris: list[str] = []
         self.password: str = ""
-        self.email:str =""
+        self.email: str = ""
 
 
 # !CLASS - ServerClientCSRArguments
 
 SCCSR: TypeAlias = ServerClientCSRArguments
 
+
 # CLASS - CertImportArguments
 class CertImportArguments(BaseArguments, KeyNames):
+    """
+    Arguments configuration for certificate import operations including
+    encrypted zip files and key names.
+    """
+
     __slots__ = [
         "enc_zipfile",
         "key_name",
@@ -560,6 +663,7 @@ class CertImportArguments(BaseArguments, KeyNames):
     helpid: list[str] = [
         "certimport",
     ]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "enc_zipfile": {
             "flags": [],
@@ -578,8 +682,10 @@ class CertImportArguments(BaseArguments, KeyNames):
             "pre": {"required": False},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of CertImportArguments with default values."""
         self.enc_zipfile: str = ""
         self.key_name: str = ""
 
@@ -607,11 +713,17 @@ CrtImp: TypeAlias = CertImportArguments
 
 
 class IntermedImportArguments(CertImportArguments):
+    """
+    Arguments configuration for intermediate certificate import operations including
+    policy directories and selections.
+    """
+
     __slots__ = [
         "policies",
         "policy",
     ]
     helpid: list[str] = ["intermcertimport"]  # CertImportArguments.helpid.copy()
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "policies": {
             "flags": [
@@ -628,8 +740,10 @@ class IntermedImportArguments(CertImportArguments):
             "pre": {"required": False},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of IntermedImportArguments with default values."""
         super().__init__()
         self.policies: str = ""
         self.policy: str = ""
@@ -639,8 +753,14 @@ class IntermedImportArguments(CertImportArguments):
 
 IntImp: TypeAlias = IntermedImportArguments
 
+
 # CLASS - PolicyArguments
 class PolicyArguments(BaseArguments):
+    """
+    Arguments configuration for policy definitions, DN matching constraints,
+    and configuration files.
+    """
+
     __slots__ = [
         "countryName",
         "stateOrProvinceName",
@@ -654,6 +774,7 @@ class PolicyArguments(BaseArguments):
     helpid: list[str] = [
         "policy",
     ]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "countryName": {
             "flags": ["-C", "--countryName"],
@@ -699,8 +820,10 @@ class PolicyArguments(BaseArguments):
             "pre": {},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of PolicyArguments with default values."""
         self.countryName: str = "no"
         self.localityName: str = "no"
         self.organizationName: str = "no"
@@ -710,7 +833,13 @@ class PolicyArguments(BaseArguments):
         self.policy_name: str = ""
         self.conf_file: Path = Path()
 
-    def policy(self, entryname: str):
+    def policy(self, entryname: str) -> Any:
+        """
+        Retrieves the value of a specified policy attribute by name.
+
+        :param entryname: The name of the policy attribute to retrieve.
+        :returns: The value of the requested policy attribute.
+        """
         return getattr(self, entryname)
 
 
@@ -718,8 +847,14 @@ class PolicyArguments(BaseArguments):
 
 Pol: TypeAlias = PolicyArguments
 
+
 # CLASS - CSRSigningArguments
 class CSRSigningArguments(PolicyArguments, KeyNames):
+    """
+    Arguments configuration for signing Certificate Signing Requests (CSRs) and
+    setting validity/path parameters.
+    """
+
     __slots__ = [
         "key_name",
         "private_dir",
@@ -732,6 +867,7 @@ class CSRSigningArguments(PolicyArguments, KeyNames):
     helpid: list[str] = [
         "csrsigning",
     ]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "key_name": {
             "flags": ["-k", "--key", "--key-name"],
@@ -773,8 +909,10 @@ class CSRSigningArguments(PolicyArguments, KeyNames):
             "pre": {"nargs": "?"},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of CSRSigningArguments with default values."""
         super().__init__()
         self.key_name: str = ""
         self.private_dir: str = ""
@@ -789,14 +927,21 @@ class CSRSigningArguments(PolicyArguments, KeyNames):
 
 CSRSig: TypeAlias = CSRSigningArguments
 
+
 # CLASS - CSRMultiSigningArguments
 class CSRMultiSigningArguments(CSRSigningArguments):
+    """
+    Arguments configuration for multi-signing Certificate Signing Requests (CSRs) with
+    configurable policy types.
+    """
+
     __slots__ = [
         "policy_type",
     ]
     helpid: list[str] = [
         "csrsigning",
     ]
+    """List of help identifiers for generating command-line documentation."""
     arg_data = {
         "policy_type": {
             "flags": ["-t", "--policy-type"],
@@ -807,8 +952,10 @@ class CSRMultiSigningArguments(CSRSigningArguments):
             "pre": {},
         },
     }
+    """Dictionary containing raw argument definitions, flags, and keyword arguments."""
 
     def __init__(self) -> None:
+        """Initializes a new instance of CSRMultiSigningArguments with default values."""
         super().__init__()
         self.policy_type: str = ""
 
@@ -817,10 +964,11 @@ class CSRMultiSigningArguments(CSRSigningArguments):
 
 CSRMul: TypeAlias = CSRMultiSigningArguments
 
+
 # CLASS - ArgparseFix311
 class ArgparseFix311(ArgumentParser):
     """
-    Custom ArgumentParser to fix Python 3.11 specific behaviors. (rw)
+    Custom ArgumentParser to fix Python 3.11 specific behaviors.
 
     Ensures that errors consistently raise ArgumentError instead of
     exiting the process, which is critical for library usage and testing.
@@ -828,7 +976,7 @@ class ArgparseFix311(ArgumentParser):
 
     def error(self, message):
         """
-        Handle parsing errors by raising ArgumentError. (rw)
+        Handle parsing errors by raising ArgumentError.
 
         :param message: The error message to report.
         :raises ArgumentError: Always raises to prevent SystemExit.
@@ -840,7 +988,7 @@ class ArgparseFix311(ArgumentParser):
 
     def exit(self, status=0, message=None):
         """
-        Intercept exit calls to maintain control flow. (rw)
+        Intercept exit calls to maintain control flow.
 
         :param status: Exit status code.
         :param message: Optional error message.
@@ -853,12 +1001,13 @@ class ArgparseFix311(ArgumentParser):
 
 # !CLASS - ArgparseFix311
 
-AT=TypeVar("AT", bound='BaseArguments' )
+AT = TypeVar("AT", bound="BaseArguments")
+
 
 # CLASS - PKIBaseParser
-class PKIBaseParser(ArgparseFix311,Generic[AT]):
+class PKIBaseParser(ArgparseFix311, Generic[AT]):
     """
-    CLI for encrypting password files using the PasswordManager. (rw)
+    CLI for encrypting password files using the PasswordManager.
 
     Provides a parser to handle target filenames, source passphrase files,
     and output directories.
@@ -872,15 +1021,13 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
         exit_on_error: bool = False,
         **kwargs,
     ) -> None:
-        """
-        Initialize the parser with a default or custom description. (rw)
-        """
+        """Initialize the parser with a default or custom description."""
         if pre_parser and "add_help" not in kwargs:
             kwargs["add_help"] = False
         self._preparser: bool = not kwargs.get("add_help", True)
         kwargs["exit_on_error"] = exit_on_error
         super().__init__(**kwargs)
-        self._conf: AT = arg_conf() # type: ignore
+        self._conf: AT = arg_conf()  # type: ignore
         self._conf.get_types()
         # print(f"{self._preparser=}")
         self._conf.setup_args(pre_parser=self._preparser)
@@ -888,12 +1035,12 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
         self._dn = self.add_argument_group("Destinguish Name Entires")
         self._mandantory_san = True
         self._start_o_s_a = deepcopy(self._option_string_actions)
-        self._start_actions =deepcopy(self._actions)
+        self._start_actions = deepcopy(self._actions)
         self._setup_parser()
 
     def _setup_parser(self) -> None:
         """
-        Configure the argument parser for target, source, and output directory. (ro)
+        Configure the argument parser for target, source, and output directory.
 
         Sets up the positional and optional arguments for the CLI.
         """
@@ -907,10 +1054,18 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
                 case _:
                     self.add_argument(*name_flags, **parser_config)
 
-    def parse_known_args(self, 
-                         args: list[str] | None = None, 
-                         namespace: AT | None = None) -> tuple[AT, list[str]]:
-        return super().parse_known_args(args=args,namespace=namespace) # type: ignore
+    def parse_known_args(
+        self, args: list[str] | None = None, namespace: AT | None = None
+    ) -> tuple[AT, list[str]]:
+        """
+        Parse known command-line arguments and return the parsed namespace and unknown arguments.
+
+        :param args: List of argument strings to parse.
+        :param namespace: Existing namespace object to populate.
+        :returns: A tuple containing the parsed arguments namespace and a
+            list of remaining arguments.
+        """
+        return super().parse_known_args(args=args, namespace=namespace)  # type: ignore
 
     def parse_args(
         self,
@@ -918,7 +1073,7 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
         namespace: AT | None = None,
     ) -> AT:
         """
-        Parse command-line arguments and cast to PasswordFileProtocol. (ro)
+        Parse command-line arguments and cast to PasswordFileProtocol.
 
         :param args: List of argument strings.
         :param namespace: Existing namespace to populate.
@@ -940,13 +1095,18 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
         return ret
 
     @property
-    def pre_parser(self)->bool:
+    def pre_parser(self) -> bool:
+        """
+        The pre-parser status flag **(ro)**.
+
+        :returns: True if the parser is configured as a pre-parser, False otherwise.
+        """
         return self._preparser
 
     @property
     def mandantory_san(self) -> bool:
         """
-        Check if Subject Alternative Names are mandatory. (rw)
+        Check if Subject Alternative Names are mandatory.
 
         :param value: The boolean value to set.
         :returns: True if SAN entries are required, False otherwise.
@@ -956,7 +1116,7 @@ class PKIBaseParser(ArgparseFix311,Generic[AT]):
     @mandantory_san.setter
     def mandantory_san(self, value: bool):
         """
-        Check if Subject Alternative Names are mandatory. (rw)
+        Check if Subject Alternative Names are mandatory.
 
         :param value: The boolean value to set.
         :returns: True if SAN entries are required, False otherwise.

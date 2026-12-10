@@ -9,7 +9,7 @@ OpenSSL Compatibility and Database Management
 This module provides tools for maintaining compatibility with OpenSSL
 file formats and CLI commands. It includes a manager for 'index.txt'
 database files and wrappers for S/MIME decryption and certificate
-inspection via the OpenSSL binary. (rw)
+inspection via the OpenSSL binary. 
 
 Main Features:
     * Management of OpenSSL-compliant index databases.
@@ -28,7 +28,7 @@ from ftwpki.baselibs.data import CertificateRecord
 
 class DbOpensslFile:
     """
-    Manager for OpenSSL-style 'index.txt' database files. (rw)
+    Manager for OpenSSL-style 'index.txt' database files. 
 
     This class handles the reading, writing, and updating of certificate
     records while preserving comments and formatting within the file.
@@ -38,7 +38,7 @@ class DbOpensslFile:
 
     def __init__(self, path: Path):
         """
-        Initialize the database handler and ensure the file exists. (rw)
+        Initialize the database handler and ensure the file exists. 
 
         :param path: The file system path to the index.txt file.
         """
@@ -48,7 +48,7 @@ class DbOpensslFile:
 
     def _load_data(self) -> dict[int, str | CertificateRecord]:
         """
-        Read the database file into a line-mapped dictionary. (rw)
+        Read the database file into a line-mapped dictionary. 
 
         Each line is stored by its index. Comments and empty lines are
         kept as raw strings, while valid entries are parsed into
@@ -71,7 +71,7 @@ class DbOpensslFile:
 
     def _save_data(self, data: dict[int, str | CertificateRecord]) -> None:
         """
-        Write the current data state back to the file system. (rw)
+        Write the current data state back to the file system. 
 
         Creates a backup of the existing file before overwriting.
         Records are transcribed back into the tab-separated format.
@@ -92,7 +92,7 @@ class DbOpensslFile:
 
     def add_record(self, record: CertificateRecord) -> None:
         """
-        Append a new certificate record to the database. (rw)
+        Append a new certificate record to the database. 
 
         :param record: The CertificateRecord to add.
         :raises ValueError: If a record with the same serial already exists.
@@ -109,7 +109,7 @@ class DbOpensslFile:
 
     def _parse_line(self, line: str) -> CertificateRecord:
         """
-        Parse a single tab-separated line into a record. (rw)
+        Parse a single tab-separated line into a record. 
 
         :param line: A raw line from the index.txt file.
         :returns: A validated CertificateRecord object.
@@ -138,7 +138,7 @@ class DbOpensslFile:
 
     def find_active_by_subject(self, search_term: str) -> list[CertificateRecord]:
         """
-        Search for active certificates matching a subject string. (ro)
+        Search for active certificates matching a subject string. 
 
         This is a read-only search through the current database state.
         Only certificates with status 'V' (Valid) are considered.
@@ -160,7 +160,7 @@ class DbOpensslFile:
 
     def revoke_by_serial(self, serial: str, reason: str = "") -> None:
         """
-        Revoke a certificate identified by its serial number. (rw)
+        Revoke a certificate identified by its serial number. 
 
         Updates the status of the record to 'R' and attaches revocation
         metadata. The changes are immediately persisted to the file.
@@ -191,7 +191,7 @@ class DbOpensslFile:
 
     def get_revoked_records(self) -> list[CertificateRecord]:
         """
-        Return all records with revoked status. (ro)
+        Return all records with revoked status. 
 
         :returns: A list of CertificateRecord objects with status 'R'.
         """
@@ -200,7 +200,7 @@ class DbOpensslFile:
 
     def __repr__(self) -> str:
         """
-        Return a formal representation of the database handler. (rw)
+        Return a formal representation of the database handler. 
 
         :returns: String containing the class name and file path.
         """
@@ -209,7 +209,7 @@ class DbOpensslFile:
 
 def get_cert_text(pem_path: str | Path) -> str:  # not Windows testable
     """
-    Retrieve human-readable certificate details via OpenSSL. (rw)
+    Retrieve human-readable certificate details via OpenSSL. 
 
     Executes an external 'openssl x509' process to parse the PEM file.
 
@@ -224,11 +224,11 @@ def get_cert_text(pem_path: str | Path) -> str:  # not Windows testable
     return result.stdout
 
 
-def openssl_decrypt_smime_file(input_file: str, 
-                               key_file: str, 
-                               password: str) -> bool:  # not Windows testable
+def openssl_decrypt_smime_file(
+    input_file: str, key_file: str, password: str
+) -> bool:  # not Windows testable
     """
-    Decrypt an S/MIME file using the OpenSSL binary. (rw)
+    Decrypt an S/MIME file using the OpenSSL binary. 
 
     This function triggers an external decryption process. It expects
     a password via standard input and writes the decrypted content
@@ -277,20 +277,20 @@ def openssl_decrypt_smime_file(input_file: str,
         return False
 
 
-if __name__ == "__main__": # pragma: no cover
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
+
     be_verbose = False
     be_verbose = True
     option_flags = 0
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
-    
+
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_file = testfiles_dir / "get_started_openssl_comp.rst"
-    
+
     if test_file.exists():
         print(f"--- Running Doctest for {test_file.name} ---")
         doctestresult = testfile(

@@ -21,14 +21,17 @@ Utilities
 
 
 Root-CA als CertObjekt
+
 >>> ca_cert = load_certificate_from_pem(ca_cert_path.read_bytes())
 
 Root-CA Privatkey
+
 >>> ca_key = load_private_key_from_pem(ca_key_path.read_bytes(), pw)
 
 >>> from cryptography.hazmat.primitives import serialization
 
 Root-CA als bytes
+
 >>> ca_cert_pem = ca_cert.public_bytes(serialization.Encoding.PEM)
 
 >>> from ftwpki.baselibs.utils import assert_is_pem_cert

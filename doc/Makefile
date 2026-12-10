@@ -7,6 +7,13 @@ XMLDIR			= builxml
 AUTOSUMMERYDIR  = $(SOURCEDIR)/devel/api
 PYTHON          = python
 
+WORKSPACEDIR = ..
+COVER_PROG = interrogate
+COVER_PROG_ARGS = -c $(WORKSPACEDIR)/pyproject.toml \
+			--generate-badge $(WORKSPACEDIR) \
+			--exclude $(WORKSPACEDIR)/**/_version.py 
+			
+
 # Color codes for terminal feedback
 GREEN           = \033[0;32m
 YELLOW          = \033[1;33m
@@ -38,15 +45,21 @@ check-sphinx:
 # Your 'html' target: always cleans and runs coverage first
 html: clean check-sphinx
 	@printf "$(GREEN)%s$(NC)\n" "--- Running Coverage ---"
-	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+# 	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+	-@$(COVER_PROG) $(COVER_PROG_ARGS) $(WORKSPACEDIR)/src
 	@printf "$(GREEN)%s$(NC)\n" "--- Building HTML (dirhtml) ---"
 	@$(SPHINXBUILD) -M dirhtml "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 htmlpure: check-sphinx
 	@$(SPHINXBUILD) -M html "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
+json: check-sphinx
+	@$(SPHINXBUILD) -M json "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+
+
 coverage: check-sphinx
-	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+# 	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
+	@$(COVER_PROG) $(COVER_PROG_ARGS) --omit-covered-files -vv $(WORKSPACEDIR)/src
 
 html-debug:
 	@$(SPHINXBUILD)  -T -b pseudoxml "$(SOURCEDIR)" "$(XMLDIR)" $(SPHINXOPTS) $(O)

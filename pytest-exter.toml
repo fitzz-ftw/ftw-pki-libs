@@ -1,0 +1,31 @@
+[tool.pytest.ini_options]
+# Pytest-Optionen für die Testausführung
+addopts = [
+  "--doctest-glob=get_started_*.rst",
+  "--doctest-glob=test-prog*.rst.txt",
+  "--cov-report=term",
+  "--cov-report=html",
+]
+minversion = "7.0"
+testpaths = [
+  "../real-ftw-pki-tests/doc",
+  "doc/source/devel", # Durchsucht Ihr Dokumentationsverzeichnis nach .rst-Dateien
+  "tests", # Durchsucht das Unit-Test-Verzeichnis (für test_*.py)
+]
+
+[tool.coverage.run]
+branch = true
+omit = ["**/_version.py",
+]
+
+source = ["ftwpki.baselibs"]
+
+[tool.coverage.report]
+exclude_also = ["if *__name__ *=*[\"']__main__.*"]
+fail_under = 100
+show_missing = true
+#format = "text"
+#
+[tool.coverage.html]
+# Das entspricht --cov-report=html:doc/build/coverage
+directory = "doc/build/test_coverage/baselibs"

@@ -1,0 +1,39 @@
+[identity.dn]
+countryName = "DE"
+organizationName = "Muster-Verband e.V."
+commonName = "Mustermann-Notebook"
+localityName = "Hamburg"
+organizationalUnitName = "Mitgliederverwaltung"
+
+[identity.san]
+ipAddresses = [
+    "192.168.1.50",
+    "2001:db8::1"
+]
+emailAddresses = [
+    "admin@example.com",
+    "support@example.com"
+]
+dnsNames = [
+    "example.com",
+    "www.example.com",
+    "*.example.com"
+]
+uris = [
+    "https://example.com/spiffe/service",
+    "urn:example:service"
+]
+
+[remote]
+web_usr = "wwww-user"
+web_grp = "www-group"
+
+[remote.path]
+private_key = "etc/.private"
+fullchain = "etc/chains"
+rootca = "etc/rootCa"
+
+[remote.name]
+private_key = "my_key.key"
+fullchain = "chainfull.chain"
+rootca = "caroot.cert"

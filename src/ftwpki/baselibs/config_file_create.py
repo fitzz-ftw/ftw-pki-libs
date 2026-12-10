@@ -35,14 +35,17 @@ private_keys = "#zip#"
 passphrases  = "#config#.private"
 policies     = "#zip#"
 zip          = "#config#.private"
+ossl-db      = "db"
+pki-zodb     = "pkidb"
 
 [intermediate]
 private_keys = "#zip#"
 passphrases  = "#config#.private"
 policies     = "#zip#"
 zip          = "#config#.private"
+ossl-db      = "db"
+pki-zodb     = "pkidb"
 """
-
 
 
 toml_conf_str = """
@@ -74,13 +77,10 @@ policies     = "#config#/policies/intermediate"
 """
 
 
-
-
-
 # FUNCTION - write_example_config
-def write_example_config(content:str,file_name:str|None=None) -> None:
+def write_example_config(content: str, file_name: str | None = None) -> None:
     """
-    Write a sample configuration file to the default path. (rw)
+    Write a sample configuration file to the default path. 
 
     This function creates a configuration file with the provided content
     if it does not exist. It ensures the parent directory is created
@@ -94,28 +94,30 @@ def write_example_config(content:str,file_name:str|None=None) -> None:
     """
     conf_path = config_file_path(file_name=file_name)
     if conf_path.exists():
-        return 
+        return
     if not conf_path.parent.exists():
         conf_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    conf_path.write_text(content+"\n")
+    conf_path.write_text(content + "\n")
     conf_path.chmod(0o600)
+
+
 # !FUNCTION - write_example_config
 
 
-if __name__ == "__main__": # pragma: no cover
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
+
     be_verbose = False
     be_verbose = True
     option_flags = 0
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
-    
+
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_file = testfiles_dir / "get_started_config_file_create.rst"
-    
+
     if test_file.exists():
         print(f"--- Running Doctest for {test_file.name} ---")
         doctestresult = testfile(
@@ -132,5 +134,3 @@ if __name__ == "__main__": # pragma: no cover
             print(f"\nDocTests failed: {test_failed} tests.")
     else:
         print(f"⚠️ Warning: Test file {test_file.name} not found.")
-
-

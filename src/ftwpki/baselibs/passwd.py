@@ -9,7 +9,7 @@ Password and Secret Encryption Management
 This module provides a secure manager for handling PKI secrets and
 passphrases. It implements AES-256-CBC encryption with PBKDF2 key
 derivation, ensuring full compatibility with OpenSSL's 'salted' file
-format. (rw)
+format. 
 
 Main Features:
     * AES-256-CBC encryption for sensitive password files.
@@ -32,7 +32,7 @@ from ftwpki.baselibs.exceptions import PKIEncryptionError, PKISecurityError
 
 class PasswordManager:
     """
-    Manager for native encryption of PKI secrets. (rw)
+    Manager for native encryption of PKI secrets. 
 
     This class handles the lifecycle of encrypted passphrase files. It
     uses a master password to derive cryptographic keys and manages
@@ -41,7 +41,7 @@ class PasswordManager:
 
     def __init__(self, private_dir: str = "./private") -> None:
         """
-        Initialize the manager and set encryption parameters. (rw)
+        Initialize the manager and set encryption parameters. 
 
         :param private_dir: Path to the directory where encrypted files
                             are stored.
@@ -53,7 +53,7 @@ class PasswordManager:
     @property
     def private_dir(self) -> Path:
         """
-        Return the resolved path of the private directory. (ro)
+        Return the resolved path of the private directory **(ro)**.
 
         :returns: The Path object of the internal private storage location.
         """
@@ -61,7 +61,7 @@ class PasswordManager:
 
     def encrypt_password_file(self, input_file: str, output_filename: str, password: str) -> None:
         """
-        Encrypt a source file into an OpenSSL-compatible format. (rw)
+        Encrypt a source file into an OpenSSL-compatible format. 
 
         Reads a raw password file, applies PKCS7 padding, and encrypts it
         using AES-256-CBC. The output includes the ``Salted__`` header and
@@ -93,7 +93,7 @@ class PasswordManager:
             encryptor = cipher.encryptor()
             encrypted_content = encryptor.update(data) + encryptor.finalize()
 
-            with open(out_path, "wb") as f:
+            with out_path.open("wb") as f:
                 f.write(b"Salted__" + salt + encrypted_content)
 
             self._set_restricted_permissions(out_path)
@@ -101,9 +101,9 @@ class PasswordManager:
         except Exception as err:
             raise PKIEncryptionError() from err
 
-    def decrypt_password_file(self, encrypted_filename: str|Path, password: str) -> str:
+    def decrypt_password_file(self, encrypted_filename: str | Path, password: str) -> str:
         """
-        Decrypt an encrypted file and return the stored passphrase. (rw)
+        Decrypt an encrypted file and return the stored passphrase. 
 
         Validates the ``Salted__`` header, derives the key from the
         embedded salt, and performs AES decryption followed by PKCS7
@@ -136,8 +136,9 @@ class PasswordManager:
             padded_data = decryptor.update(ciphertext) + decryptor.finalize()
 
             pad_len = padded_data[-1]
-            if ((pad_len < 1 or pad_len > 16)
-                or (padded_data[-pad_len:] != bytes([pad_len] * pad_len))):
+            if (pad_len < 1 or pad_len > 16) or (
+                padded_data[-pad_len:] != bytes([pad_len] * pad_len)
+            ):
                 raise PKISecurityError("Invalid padding length or content mismatch")
 
             # if padded_data[-pad_len:] != bytes([pad_len] * pad_len):
@@ -151,7 +152,7 @@ class PasswordManager:
 
     def _set_restricted_permissions(self, file_path: Path) -> None:
         """
-        Enforce restricted file system permissions (0o600). (rw)
+        Enforce restricted file system permissions (0o600). 
 
         :param file_path: Path to the file requiring protection.
         """
@@ -159,7 +160,7 @@ class PasswordManager:
 
     def _derive_key_iv(self, password: str, salt: bytes) -> tuple[bytes, bytes]:
         """
-        Derive AES key and IV using PBKDF2-HMAC-SHA256. (rw)
+        Derive AES key and IV using PBKDF2-HMAC-SHA256. 
 
         :param password: The master password string.
         :param salt: The 8-byte salt for derivation.
@@ -177,26 +178,27 @@ class PasswordManager:
 
     def __repr__(self) -> str:
         """
-        Return a formal representation of the PasswordManager. (rw)
+        Return a formal representation of the PasswordManager. 
 
         :returns: String containing the class name and private directory.
         """
         return f"{self.__class__.__name__}(private_dir={str(self._private_dir)!r})"
-    
-if __name__ == "__main__": # pragma: no cover
+
+
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
+
     be_verbose = False
     be_verbose = True
     option_flags = 0
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
-    
+
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_file = testfiles_dir / "get_started_passwd.rst"
-    
+
     if test_file.exists():
         print(f"--- Running Doctest for {test_file.name} ---")
         doctestresult = testfile(

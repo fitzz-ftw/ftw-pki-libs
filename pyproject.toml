@@ -87,15 +87,28 @@ src = ["src"]
 # F = Pyflakes (Logik-Fehler wie ungenutzte Imports)
 # I = isort (Sortierung der Imports)
 # B = flake8-bugbear (findet potenzielle Design-Fehler)
-ignore = ["W293", "W291", "B904"]
-select = ["E", "W", "F", "I", "B"]
+ignore = ["W293", 
+  "W291", 
+  "B904",
+  "D212", # Multi-line docstring summary should start at the first line
+  "RUF200", # Failed to parse pyproject.toml: {message}
+  "B008", # Do not perform function call {name} in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  ]
+select = ["E", 
+  "W", 
+  "F", 
+  "I", 
+  "B",
+  "PLW0244", # Slot {slot_name} redefined from base class {base}
+  ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["ftwpki"]
+known-first-party = ["ftwpki",]
 
 [tool.ruff.format]
 indent-style = "space"
 quote-style = "double"
+nested-string-quote-style = "alternating"
 
 [tool.pytest.ini_options]
 # Pytest-Optionen für die Testausführung
@@ -137,3 +150,45 @@ directory = "doc/build/test_coverage/baselibs"
 [tool.esbonio.sphinx]
 buildCommand = ["sphinx-build", "-M", "dirhtml", "doc/source", "doc/build/esbonia"]
 pythonCommand = ["${venv:../.venv311/}"]
+
+[tool.devserver]
+host = "localhost"
+port = 8000
+root_dir="doc/build/dirhtml"
+watch_dirs = ["doc"]
+reload_delay = 500
+
+ignore_patterns = []
+enabled = false
+cert_file = ""
+key_file = ""
+
+[tool.interrogate]
+ignore-init-method = false
+ignore-init-module = true
+ignore-magic = false
+ignore-semiprivate = false
+ignore-private = false
+ignore-property-decorators = false
+ignore-module = false
+ignore-nested-functions = false
+ignore-nested-classes = false
+ignore-setters = false
+ignore-overloaded-functions = false
+fail-under = 100
+# example values
+exclude = ["**_version.py", ]
+# example regex
+ignore-regex = [] #["^get$", "^mock_.*", ".*BaseClass.*"]
+ext = []
+# possible values: sphinx (default), google
+style = "sphinx"
+# possible values: 0 (minimal output), 1 (-v), 2 (-vv)
+verbose = 1
+quiet = false
+whitelist-regex = []
+color = true
+omit-covered-files = false
+# output file logation
+generate-badge = "."
+badge-format = "svg"

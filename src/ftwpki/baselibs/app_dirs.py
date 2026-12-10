@@ -9,7 +9,7 @@ Application Directory Management
 This module handles the resolution and creation of standardized application
 directories across different operating systems. It ensures that
 configuration files and sensitive cryptographic storage paths are correctly
-initialized and secured. (rw)
+initialized and secured. 
 
 Main Features:
     * Provision of platform-specific configuration and data paths.
@@ -23,12 +23,9 @@ from pathlib import Path
 from platformdirs import PlatformDirs
 
 # FUNCTION - _pki_dirs_instance
-_pki_dirs_instance = PlatformDirs(
-    appname="ftwpki",
-    appauthor="FitzzTeXnikWelt"
-)
+_pki_dirs_instance = PlatformDirs(appname="ftwpki", appauthor="FitzzTeXnikWelt")
 """
-Global instance for platform-specific directory resolution. (ro)
+Global instance for platform-specific directory resolution. 
 
 This internal singleton manages the mapping of abstract directory types 
 (like config, cache, or logs) to the actual physical paths provided by 
@@ -41,7 +38,7 @@ ensure consistent path handling across the application.
 # FUNCTION - PKIDirs
 def PKIDirs() -> PlatformDirs:
     """
-    Return the global platform directory handler for the application. (ro)
+    Return the global platform directory handler for the application. 
 
     This helper provides access to the pre-initialized PlatformDirs
     instance, ensuring consistent path resolution (e.g., user config,
@@ -50,13 +47,15 @@ def PKIDirs() -> PlatformDirs:
     :returns: A PlatformDirs instance configured for 'ftwpki'.
     """
     return _pki_dirs_instance
+
+
 # !FUNCTION - PKIDirs
 
 
 # FUNCTION - config_file_path
-def config_file_path(file_name: str|None = None) -> Path:
+def config_file_path(file_name: str | None = None) -> Path:
     """
-    Return the default path to the application configuration file. (ro)
+    Return the default path to the application configuration file. 
 
     This function resolves the location of 'pkiconfig.toml' within the
     standard user configuration directory of the operating system.
@@ -67,7 +66,10 @@ def config_file_path(file_name: str|None = None) -> Path:
     # return PKIDirs().user_config_path / (file_name if file_name else "pkiconfig.toml")
     # print(ret)
     return ret
+
+
 # !FUNCTION - config_file_path
+
 
 # FUNCTION - get_uni_path
 def get_uni_path(logical_path: str) -> Path:
@@ -75,9 +77,9 @@ def get_uni_path(logical_path: str) -> Path:
     Resolve a logical path identifier to an absolute filesystem path.
 
     Supported formats are '#data#subpath/to/file' and '#config#subpath/to/file'.
-    If the path does not start with a supported identifier, it is treated 
-    as a standard relative or absolute path. 
-    
+    If the path does not start with a supported identifier, it is treated
+    as a standard relative or absolute path.
+
     :param logical_path: The path string with an optional identifier prefix.
     :return: A pathlib.Path object pointing to the resolved location.
     """
@@ -87,7 +89,7 @@ def get_uni_path(logical_path: str) -> Path:
 
     parts = logical_path.split("#")
     prefix = f"#{parts[1]}#"
-    rel = "#".join(parts[2:]).lstrip('/')
+    rel = "#".join(parts[2:]).lstrip("/")
 
     if prefix == "#data#":
         base = _pki_dirs_instance.user_data_path
@@ -99,6 +101,8 @@ def get_uni_path(logical_path: str) -> Path:
 
     full_path = base / rel
     return full_path
+
+
 # !FUNCTION - get_uni_path
 
 
@@ -107,7 +111,7 @@ def create_app_pathes(
     config: dict[str, str], securepathes: list[str], pathkey: str, *pathkeys: str
 ) -> dict[str, Path]:
     """
-    Resolve and create required application directories. (rw)
+    Resolve and create required application directories. 
 
     This function takes a set of keys, resolves their paths from the
     configuration, and ensures the directories exist on the file system.
@@ -133,23 +137,25 @@ def create_app_pathes(
                 path.mkdir(parents=True)
         ret[key] = path
     return ret
+
+
 # !FUNCTION - create_app_pathes
 
 
-if __name__ == "__main__": # pragma: no cover
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
+
     be_verbose = False
     be_verbose = True
     option_flags = 0
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
-    
+
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_file = testfiles_dir / "get_started_app_dirs.rst"
-    
+
     if test_file.exists():
         print(f"--- Running Doctest for {test_file.name} ---")
         doctestresult = testfile(

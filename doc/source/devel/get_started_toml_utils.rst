@@ -48,6 +48,25 @@ ftwpki.baselibs.exceptions.PKIConfigError: Could not decode file content!
 tomllib.TOMLDecodeError: Could not decode file content!
 
 
+>>> full_san_toml = env.copy2cwd("test-data-toml/full-san.toml", "full-san.toml")
+
+>>> toml2dn(full_san_toml.read_text()) # doctest: +NORMALIZE_WHITESPACE
+{'countryName': 'DE', 
+ 'organizationName': 'Muster-Verband e.V.', 
+ 'commonName': 'Mustermann-Notebook', 
+ 'localityName': 'Hamburg', 
+ 'organizationalUnitName': 'Mitgliederverwaltung', 
+ 'dnsubject': '', 
+ 'ip_addresses': ['192.168.1.50', 
+    '2001:db8::1'], 
+ 'email_addresses': ['admin@example.com', 
+    'support@example.com'], 
+ 'host_names': ['example.com', 
+    'www.example.com', 
+    '*.example.com'], 
+ 'uris': ['https://example.com/spiffe/service', 
+    'urn:example:service']}
+    
 >>> from ftwpki.baselibs.toml_utils import list_policy_sections
 
 >>> data={"server":{"dn":""},"intermediate":{"dn"}, "clientsecure":{"dn"}, "client":{"san"}}

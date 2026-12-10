@@ -9,7 +9,7 @@ PKI Data Structures and Validation Records
 This module defines immutable data containers (NamedTuples) for certificate
 metadata, validation results, and status tracking. These structures ensure
 consistency across database logging, OpenSSL compatibility, and internal
-validation logic. (ro)
+validation logic. 
 
 Main Features:
     * Certificate record definitions for OpenSSL index.txt compatibility.
@@ -19,11 +19,12 @@ Main Features:
 
 from datetime import datetime
 from pathlib import Path
+import sys
 from typing import Any, Literal, NamedTuple
 
 CertificateStatus = Literal["V", "R", "E"]
 """ 
-Define the allowed status types for a certificate. (ro)
+Define the allowed status types for a certificate. 
 
 Values:
     * V: Valid
@@ -32,10 +33,9 @@ Values:
 """
 
 
-
 class CertificateRecord(NamedTuple):
     """
-    Immutable record for certificate metadata. (ro)
+    Immutable record for certificate metadata. 
 
     This record is primarily used for database logging and maintaining
     compatibility with the OpenSSL 'index.txt' format.
@@ -59,7 +59,7 @@ class CertificateRecord(NamedTuple):
     @property
     def openssl_index_line(self) -> str:
         """
-        Transcribe the record into OpenSSL index.txt format. (ro)
+        Transcribe the record into OpenSSL index.txt format. 
 
         Converts the record data into a tab-separated string compliant with
         standard CA index files.
@@ -72,17 +72,24 @@ class CertificateRecord(NamedTuple):
         return f"{self.status}\t{expiry_str}\t{self.revocation_date}\t{self.serial}\t{self.filename}\t{self.subject}"  # noqa: E501
 
     def as_dict(self) -> dict[str, Any]:
+        """
+        Converts the named tuple record into a dictionary with parsed subject attributes.
+
+        :returns: A dictionary representation containing the structured subject metadata.
+        """
         ret = self._asdict()
-        t_subject= {}
+        t_subject = {}
         for item in self.subject.split(","):
+            print(f"{item}=", file=sys.stderr)
             k, v = item.split("=")
-            t_subject[k]=v
+            t_subject[k] = v
         ret["subject"] = t_subject
         return ret
-    
+
+
 class ValidationError(NamedTuple):
     """
-    Container for specific field validation failures. (ro)
+    Container for specific field validation failures. 
 
     Attributes:
         field (str): The name of the attribute that failed validation.
@@ -96,7 +103,7 @@ class ValidationError(NamedTuple):
 
     def __str__(self) -> str:
         """
-        Format the error for user-friendly console output. (ro)
+        Format the error for user-friendly console output. 
 
         :returns: A formatted string including the field, message, and value.
         """
@@ -106,7 +113,7 @@ class ValidationError(NamedTuple):
 
 class ValidationResult(NamedTuple):
     """
-    Summary of a complete validation process. (ro)
+    Summary of a complete validation process. 
 
     Attributes:
         is_valid (bool): True if no validation errors occurred.
@@ -119,7 +126,7 @@ class ValidationResult(NamedTuple):
 
 class ValidityDateCheckResult(NamedTuple):
     """
-    Result of a certificate validity period calculation. (ro)
+    Result of a certificate validity period calculation. 
 
     This structure captures if a requested period was adjusted to comply
     with CA constraints (e.g., if a sub-CA expires before the issued cert).
@@ -137,20 +144,20 @@ class ValidityDateCheckResult(NamedTuple):
     actual_days: int
 
 
-if __name__ == "__main__": # pragma: no cover
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
+
     be_verbose = False
     be_verbose = True
     option_flags = 0
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
-    
+
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_file = testfiles_dir / "get_started_data.rst"
-    
+
     if test_file.exists():
         print(f"--- Running Doctest for {test_file.name} ---")
         doctestresult = testfile(

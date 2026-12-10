@@ -37,6 +37,7 @@ conf_file='None'
 countryName=''
 dnsubject={}
 email='www-admin@example.org'
+email_addresses=[]
 host_names=['www.secure.example.org']
 ip_addresses=[]
 key_name='tim'
@@ -46,7 +47,8 @@ organizationalUnitName=''
 password='None'
 pki_name=''
 privatdir=''
-stateOrProvinceName='')
+stateOrProvinceName=''
+uris=[])
 
 >>> tp2 #doctest: +ELLIPSIS
 PKIBaseParser(...add_help=False)
@@ -59,6 +61,7 @@ conf_file='None'
 countryName=''
 dnsubject={}
 email='www-admin@example.org'
+email_addresses=[]
 host_names=['www.secure.example.org']
 ip_addresses=[]
 key_name='tim'
@@ -68,7 +71,8 @@ organizationalUnitName=''
 password='None'
 pki_name=''
 privatdir=''
-stateOrProvinceName='')
+stateOrProvinceName=''
+uris=[])
 
 
 >>> tp3 #doctest: +ELLIPSIS

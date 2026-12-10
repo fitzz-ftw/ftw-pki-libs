@@ -15,6 +15,7 @@ and packaging of PKI configuration data.
 """
 
 from pathlib import Path
+import sys
 
 from cryptography import x509
 from securify.input.password import PasswordDoubleCheck
@@ -41,10 +42,9 @@ class CSRWorkflow:
     This class orchestrates the configuration, key pair generation,
     CSR creation, and package preparation for PKI-based workflows.
     """
+
     def __init__(self) -> None:
-        """
-        Initialize the CSR workflow controller.
-        """
+        """Initialize the CSR workflow controller."""
         self._config: BasePKIConfig = BasePKIConfig()
         self._password: str = ""
         self._policy: BasePolicy = UserPolicy()
@@ -82,7 +82,7 @@ class CSRWorkflow:
         return self._mandantory_san
 
     @mandantory_san.setter
-    def mandantory_san(self, value:bool)->None:
+    def mandantory_san(self, value: bool) -> None:
         """
         Toggle the requirement for Subject Alternative Names **(rw)**.
 
@@ -98,15 +98,15 @@ class CSRWorkflow:
         :param argv: Optional list of command line arguments.
         """
         # SECTION - Configuration
-        pre_parser = server_client_parser(pre_parser=True,allow_abbrev=False)
+        pre_parser = server_client_parser(pre_parser=True, allow_abbrev=False)
         pre_parser.mandantory_san = self.mandantory_san
         pre_args, _ = pre_parser.parse_known_args(argv)
-        pre_conf ={}
+        pre_conf = {}
         if pre_args.conf_file:
             pki_name = Path(pre_args.conf_file).stem
             pre_conf = toml2dn(Path(pre_args.conf_file).read_text())
             pre_conf["pki_name"] = pki_name
-        ca_parser = server_client_parser(pre_parser=False,add_help=True)
+        ca_parser = server_client_parser(pre_parser=False, add_help=True)
         ca_parser.set_defaults(**pre_conf)
         ca_parser.mandantory_san = self.mandantory_san
         self._args = ca_parser.parse_args(argv)
@@ -116,14 +116,15 @@ class CSRWorkflow:
         # !SECTION - Configuration
 
     def csr_creation(self) -> None:
-        """
-        Generate the certificate signing request based on configured arguments.
-        """
+        """Generate the certificate signing request based on configured arguments."""
         # SECTION - CSR Creation
         self._san_args = {
             "ip_addresses": self._args.ip_addresses,
             "dns_names": self._args.host_names,
+            "email_addresses": self._args.email_addresses,
+            "uris": self._args.uris,
         }
+        # print(f"{self._san_args=}", file=sys.stderr)
         subject: x509.Name = create_distinguished_name(
             country=self._args.countryName,
             state=self._args.stateOrProvinceName,
@@ -136,21 +137,18 @@ class CSRWorkflow:
             subject=subject,
             policy=self._policy,
         )
-
+        # Just to check if extentions are right, fail fast,
+        # the real build will be performed in self.save_csr()
         self._csr.verify_input_arguments(**self._san_args)
 
         # !SECTION - CSR Creation
 
     def create_password(self) -> None:
-        """
-        Prompt the user to create and confirm a password.
-        """
+        """Prompt the user to create and confirm a password."""
         self._password = PasswordDoubleCheck(min_delay=1.5, require_terminal=False)()
 
     def key_pair_creation(self) -> None:
-        """
-        Create a new RSA key pair.
-        """
+        """Create a new RSA key pair."""
         # SECTION - Keypair Creation
         self._private_key, _ = generate_rsa_key_pair(
             passphrase=self._password if self._password else None, key_size=4096
@@ -158,9 +156,7 @@ class CSRWorkflow:
         # !SECTION - Keypair Creation
 
     def save_keys(self) -> None:
-        """
-        Save the generated private key to the configured location.
-        """
+        """Save the generated private key to the configured location."""
         # SECTION - Save Keys
         save_pem(
             self._private_key, self._config.private_keys / self._args.private_key, is_private=True
@@ -178,8 +174,7 @@ class CSRWorkflow:
         if not hasattr(self, "_csr"):
             raise RuntimeError("Has no CSR initialized.\nRun 'csr_creation()' before.")
         client_pem = self._csr.build(
-            load_private_key_from_pem(pem_data=self._private_key, 
-                                      passphrase=self._password),
+            load_private_key_from_pem(pem_data=self._private_key, passphrase=self._password),
             **self._san_args,
         ).get_pem()
         save_pem(
@@ -190,9 +185,7 @@ class CSRWorkflow:
         # !SECTION - Save CSR
 
     def process_pki_container(self) -> None:
-        """
-        Pack the configuration into a PKI container.
-        """
+        """Pack the configuration into a PKI container."""
         # SECTION - pki- Container
         pki_pack = PKIPackage()
         self._conf_file = Path(self._args.conf_file)
@@ -201,9 +194,7 @@ class CSRWorkflow:
         # !SECTION - pki- Container
 
     def cleanup(self) -> None:
-        """
-        Remove temporary configuration files.
-        """
+        """Remove temporary configuration files."""
         # SECTION - Cleanup
         self._conf_file.unlink() if self._conf_file else ...
         # !SECTION - Cleanup

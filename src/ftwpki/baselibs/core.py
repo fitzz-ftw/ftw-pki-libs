@@ -41,7 +41,7 @@ from ftwpki.baselibs.exceptions import PKIEncryptionError
 # FUNCTION - generate_rsa_key_pair
 def generate_rsa_key_pair(passphrase: str | None, key_size: int = 4096) -> tuple[bytes, bytes]:
     """
-    Generate a standard-compliant RSA key pair. (rw)
+    Generate a standard-compliant RSA key pair. 
 
     The private key is secured using the PKCS8 format and the best available
     encryption method. The public key is exported using the
@@ -54,7 +54,6 @@ def generate_rsa_key_pair(passphrase: str | None, key_size: int = 4096) -> tuple
     :returns: A tuple containing the encrypted private key and the
               public key, both in PEM format.
     """
-
     # RSA Key-Objekt erzeugen
     private_key_obj = rsa.generate_private_key(public_exponent=65537, key_size=key_size)
 
@@ -93,7 +92,7 @@ def create_distinguished_name(
     email_address: str = ".",
 ) -> x509.Name:
     """
-    Create an X.509 Distinguished Name object. (rw)
+    Create an X.509 Distinguished Name object. 
 
     This function builds a name object using standard identity attributes
     like country, organization, and common name. Optional fields like
@@ -135,7 +134,7 @@ def create_distinguished_name(
 # FUNCTION - save_pem
 def save_pem(data: bytes, target_path: Path, is_private: bool = False) -> None:
     """
-    Save PEM encoded data to a file with specific permissions. (rw)
+    Save PEM encoded data to a file with specific permissions. 
 
     The function ensures that the target directory exists before writing.
     If the data is marked as private, the file permissions are restricted
@@ -160,7 +159,7 @@ def save_pem(data: bytes, target_path: Path, is_private: bool = False) -> None:
 # FUNCTION - get_pem_bytes
 def get_pem_bytes(item: x509.Certificate | x509.CertificateSigningRequest) -> bytes:
     """
-    Convert a cryptography object to PEM encoded bytes. (ro)
+    Convert a cryptography object to PEM encoded bytes. 
 
     This function takes an X.509 certificate or a certificate signing
     request and transforms it into a byte string using PEM encoding.
@@ -178,7 +177,7 @@ def get_pem_bytes(item: x509.Certificate | x509.CertificateSigningRequest) -> by
 # FUNCTION - create_chain_bytes
 def create_chain_bytes(certificates: list[x509.Certificate]) -> bytes:
     """
-    Combine multiple certificate objects into a single PEM byte string. (ro)
+    Combine multiple certificate objects into a single PEM byte string. 
 
     This function iterates through a list of X.509 certificates and
     joins their PEM representations into a single byte sequence. This
@@ -219,6 +218,7 @@ def extract_certs_from_chain(chain_bytes: bytes) -> list[x509.Certificate]:
 
 # !FUNCTION - extract_certs_from_chain
 
+
 # FUNCTION - private_key_to_pem
 def private_key_to_pem(key_obj: RSAPrivateKey) -> bytes:
     """
@@ -235,13 +235,14 @@ def private_key_to_pem(key_obj: RSAPrivateKey) -> bytes:
     )
     return key_bytes
 
+
 # !FUNCTION - private_key_to_pem
 
 
 # FUNCTION - load_private_key_from_pem
 def load_private_key_from_pem(pem_data: bytes, passphrase: str | None) -> rsa.RSAPrivateKey:
     """
-    Load an encrypted RSA private key from PEM data. (ro)
+    Load an encrypted RSA private key from PEM data. 
 
     This function reads a private key in PKCS8 format. It uses the
     provided passphrase to decrypt the data. If the key is not an
@@ -275,7 +276,7 @@ def load_private_key_from_pem(pem_data: bytes, passphrase: str | None) -> rsa.RS
 # FUNCTION - load_certificate_from_pem
 def load_certificate_from_pem(pem_data: bytes) -> x509.Certificate:
     """
-    Load a PEM encoded certificate into a cryptography object. (ro)
+    Load a PEM encoded certificate into a cryptography object. 
 
     This function transforms a certificate from its PEM byte format into
     an internal object for further processing or inspection.
@@ -294,7 +295,7 @@ def load_certificate_from_pem(pem_data: bytes) -> x509.Certificate:
 # FUNCTION - load_csr_from_pem
 def load_csr_from_pem(pem_data: bytes) -> x509.CertificateSigningRequest:
     """
-    Load a PEM encoded CSR into a cryptography object. (ro)
+    Load a PEM encoded CSR into a cryptography object. 
 
     This function transforms a certificate signing request from its PEM
     byte format into an internal object for further processing.
@@ -345,7 +346,7 @@ def convert_pem_to_der(pem_bytes: bytes, is_key: bool = False, password: str = "
 # FUNCTION - create_csr_name
 def create_csr_name(*args: str, suffix: str = ".csr") -> str:
     """
-    Create a file name for a Certificate Signing Request. (ro)
+    Create a file name for a Certificate Signing Request. 
 
     This function joins all provided string arguments with underscores
     and replaces spaces with hyphens. It appends the '.csr' extension
@@ -364,7 +365,7 @@ def create_csr_name(*args: str, suffix: str = ".csr") -> str:
 # FUNCTION - cert_to_record
 def cert_to_record(cert: x509.Certificate, status: CertificateStatus = "V") -> CertificateRecord:
     """
-    Convert an X.509 certificate object into a standardized record format. (ro)
+    Convert an X.509 certificate object into a standardized record format. 
 
     This function extracts key metadata from a certificate and returns
     a record suitable for database storage or indexing. It processes
@@ -390,7 +391,7 @@ def cert_to_record(cert: x509.Certificate, status: CertificateStatus = "V") -> C
 # FUNCTION - revoke_record
 def revoke_record(record: CertificateRecord, reason: str = "") -> CertificateRecord:
     """
-    Create a new certificate record with a revoked status. (ro)
+    Create a new certificate record with a revoked status. 
 
     This function takes an existing record and returns a copy with the
     status set to 'R'. It adds a UTC timestamp and an optional reason
@@ -424,7 +425,7 @@ def create_crl(
     next_update_days: int = 30,
 ) -> x509.CertificateRevocationList:
     """
-    Create a signed Certificate Revocation List from a list of records. (rw)
+    Create a signed Certificate Revocation List from a list of records. 
 
     This function builds a CRL by filtering records for a revoked status.
     It extracts revocation dates and reasons, adds them to a list
@@ -495,7 +496,7 @@ def create_crl(
 # FUNCTION - get_subject_dict
 def get_subject_dict(item: x509.Certificate | x509.CertificateSigningRequest) -> dict[str, str]:
     """
-    Extract the subject attributes from a certificate or request as a dictionary. (ro)
+    Extract the subject attributes from a certificate or request as a dictionary. 
 
     This function iterates through all attributes in the subject of the
     provided object. It maps each attribute name to its string value

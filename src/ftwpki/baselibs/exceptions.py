@@ -8,7 +8,7 @@ PKI Custom Exceptions
 
 This module defines the specialized exception hierarchy for the fitzzpki
 namespace. It provides a structured way to handle security, encryption,
-and validation errors consistently across the library. (ro)
+and validation errors consistently across the library. 
 
 Inheritance Summary:
     * PKIError (Base)
@@ -24,7 +24,7 @@ from ftwpki.baselibs.data import ValidationError
 
 class PKIError(Exception):
     """
-    Base class for all exceptions in the fitzzpki namespace. (ro)
+    Base class for all exceptions in the fitzzpki namespace. 
 
     Catch Order:
         1. PKIError
@@ -33,11 +33,12 @@ class PKIError(Exception):
 
     def __repr__(self) -> str:
         """
-        Return a formal string representation of the error. (rw)
+        Return a formal string representation of the error. 
 
         :returns: String in the format 'ClassName()'.
         """
         return f"{self.__class__.__name__}()"
+
 
 class PKIConfigError(PKIError):
     """
@@ -62,6 +63,7 @@ class PKIFileNotFoundError(PKIError):
 
     """
 
+
 class PKIMissingExportPathError(PKIError):
     """
     Raised when a required path for the export process is missing or empty.
@@ -72,6 +74,7 @@ class PKIMissingExportPathError(PKIError):
         3. Exception
 
     """
+
 
 class PKIKeyError(PKIError):
     """
@@ -84,16 +87,14 @@ class PKIKeyError(PKIError):
 
     """
 
-class PKIEncodingError(PKIError):
-    """
-    Exception raised when a wrong encodinge is given.
-    """
 
+class PKIEncodingError(PKIError):
+    """Exception raised when a wrong encodinge is given."""
 
 
 class PKISecurityError(PKIError):
     """
-    Base error for security and cryptographic operations. (ro)
+    Base error for security and cryptographic operations. 
 
     Catch Order:
         1. PKISecurityError
@@ -103,7 +104,7 @@ class PKISecurityError(PKIError):
 
     def __repr__(self) -> str:
         """
-        Return a formal string representation of the security error. (rw)
+        Return a formal string representation of the security error. 
 
         :returns: String in the format 'ClassName()'.
         """
@@ -112,7 +113,7 @@ class PKISecurityError(PKIError):
 
 class PKIEncryptionError(PKISecurityError):
     """
-    Exception raised when an encryption operation fails. (ro)
+    Exception raised when an encryption operation fails. 
 
     Common causes include invalid keys, malformed input data, or
     PKCS7 envelope failures.
@@ -126,31 +127,46 @@ class PKIEncryptionError(PKISecurityError):
 
     def __repr__(self) -> str:
         """
-        Return a formal string representation of the encryption error. (rw)
+        Return a formal string representation of the encryption error. 
 
         :returns: String in the format 'ClassName()'.
         """
         return f"{self.__class__.__name__}()"
 
+
 class PKIPolicyValidationError(PKISecurityError):
-    def __init__(self, errors:list[ValidationError]) -> None:
+    """
+    Exception raised when a PKI policy validation fails.
+
+    This exception collects and formats multiple validation errors encountered
+    during policy checks.
+    """
+
+    def __init__(self, errors: list[ValidationError]) -> None:
+        """
+        Initializes the policy validation error with a list of validation errors.
+
+        :param errors: A list of validation errors that occurred.
+        """
         super().__init__()
         self.errors: list[ValidationError] = errors
 
     def __str__(self) -> str:
-        ret:str="While policyvalidation following missmatch occurs:"
+        """Returns a formatted string containing all validation error messages."""
+        ret: str = "While policyvalidation following missmatch occurs:"
         self.errors.sort()
         for error in self.errors:
-            ret+=f"\n  {error}"
+            ret += f"\n  {error}"
         return ret
 
     def __repr__(self) -> str:
+        """Returns the string representation of the exception instance."""
         return f"{self.__class__.__name__}(Errors: {len(self.errors)})"
 
 
 class PKIValidationError(PKISecurityError):
     """
-    Exception raised when certificate or policy validation fails. (rw)
+    Exception raised when certificate or policy validation fails. 
 
     Catch Order:
         1. PKIValidationError
@@ -161,7 +177,7 @@ class PKIValidationError(PKISecurityError):
 
     def __init__(self, dut: str, operation: str, orig: str) -> None:
         """
-        Initialize the validation error with details about the mismatch. (rw)
+        Initialize the validation error with details about the mismatch. 
 
         :param dut: The 'Device Under Test' or the value being checked.
         :param operation: The type of check performed (e.g., 'match').
@@ -170,20 +186,21 @@ class PKIValidationError(PKISecurityError):
         msg = f"No match {dut} {operation} {orig}"
         super().__init__(msg)
 
-if __name__ == "__main__": # pragma: no cover
+
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
+
     be_verbose = False
     be_verbose = True
     option_flags = 0
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
-    
+
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_file = testfiles_dir / "get_started_exceptions.rst"
-    
+
     if test_file.exists():
         print(f"--- Running Doctest for {test_file.name} ---")
         doctestresult = testfile(

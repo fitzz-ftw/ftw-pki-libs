@@ -6,8 +6,10 @@
 package
 ===============================
 
+PKI package container management and file serialization.
 
-Modul package documentation
+This module provides the PKIPackage class for handling certificates, keys,
+and additional files within package containers with encryption and compression support.
 """
 
 import io
@@ -36,14 +38,13 @@ class PKIPackage:
     This class manages the lifecycle of a PKI package, providing methods to
     load, save, encrypt, and decrypt package contents.
     """
+
     def __init__(self) -> None:
-        """
-        Initialize a new instance of PKIPackage.
-        """
-        self._file_content:bytes=b''
+        """Initialize a new instance of PKIPackage."""
+        self._file_content: bytes = b""
         self._private_key: RSAPrivateKey = cast(RSAPrivateKey, None)
-        self._encrypted:bool = False
-        self._new_signed_certificate:bool= False
+        self._encrypted: bool = False
+        self._new_signed_certificate: bool = False
         self._file_path: Path | None = None
 
         self._data: dict[str, x509.Certificate] = {
@@ -53,15 +54,25 @@ class PKIPackage:
         }
         self._intermediate_certs: list[x509.Certificate] = []
 
-        self._additional_files:dict[str,Any]={}
-        self._message:str=""
+        self._additional_files: dict[str, Any] = {}
+        self._message: str = ""
 
     @property
     def fullchain(self) -> list[x509.Certificate]:
+        """
+        The full certificate chain **(ro)**.
+
+        :returns: A list of intermediate certificates forming the chain.
+        """
         return self._intermediate_certs
 
     @property
     def intermediatechain(self) -> list[x509.Certificate]:
+        """
+        The old intermediate certificate chain **(ro)**.
+
+        :returns: A list of previous intermediate certificates.
+        """
         return self._old_intermediats_certs
 
     @property
@@ -74,9 +85,9 @@ class PKIPackage:
         :returns: The currently stored recipient certificate.
         """
         return self._data["user.crt.pem"]
-    
+
     @recipient_cert.setter
-    def recipient_cert(self, value:x509.Certificate) -> None:
+    def recipient_cert(self, value: x509.Certificate) -> None:
         """
         Get the recipient certificate **(rw)**.
 
@@ -85,15 +96,27 @@ class PKIPackage:
         :returns: The currently stored recipient certificate.
         """
         if self._data["user.crt.pem"] is None or self._data["user.crt.pem"] != value:
-            self._new_signed_certificate =True
+            self._new_signed_certificate = True
             self._data["user.crt.pem"] = value
 
     @property
     def own_cert(self) -> Certificate:
+        """
+        The own certificate **(rw)**.
+
+        :param value: The certificate to be set as own certificate.
+        :returns: The currently stored own certificate.
+        """
         return self.recipient_cert
-    
+
     @own_cert.setter
-    def own_cert(self, value:x509.Certificate):
+    def own_cert(self, value: x509.Certificate) -> None:
+        """
+        The own certificate **(rw)**.
+
+        :param value: The certificate to be set as own certificate.
+        :returns: The currently stored own certificate.
+        """
         self.recipient_cert = value
 
     @property
@@ -128,9 +151,9 @@ class PKIPackage:
         :returns: The stored root certificate.
         """
         return self._data["caroot.crt.pem"]
-    
+
     @caroot_cert.setter
-    def caroot_cert(self, value:x509.Certificate) -> None:
+    def caroot_cert(self, value: x509.Certificate) -> None:
         """
         Get the root certificate **(rw)**.
 
@@ -139,7 +162,7 @@ class PKIPackage:
         :returns: The stored root certificate.
         """
         self._data["caroot.crt.pem"] = value
-    
+
     @property
     def private_key(self) -> RSAPrivateKey:
         """
@@ -154,7 +177,7 @@ class PKIPackage:
         return self._private_key
 
     @private_key.setter
-    def private_key(self,value:RSAPrivateKey) -> None:
+    def private_key(self, value: RSAPrivateKey) -> None:
         """
         Get the private key **(rw)**.
 
@@ -166,11 +189,12 @@ class PKIPackage:
 
     @private_key.deleter
     def private_key(self) -> None:
+        """Deletes the assigned private key and resets the reference."""
         del self._private_key
         self._private_key: RSAPrivateKey = cast(RSAPrivateKey, None)
 
     @property
-    def has_private_key(self)-> bool:
+    def has_private_key(self) -> bool:
         """
         Check if a private key is present **(ro)**.
 
@@ -189,14 +213,14 @@ class PKIPackage:
         return self._encrypted
 
     @to_encrypt.setter
-    def to_encrypt(self, value:bool)->None:
+    def to_encrypt(self, value: bool) -> None:
         """
         Get the encryption status **(rw)**.
 
         :param value: The boolean status to enable or disable encryption.
         :returns: True if encryption is enabled, False otherwise.
         """
-        self._encrypted=value
+        self._encrypted = value
 
     @property
     def message(self) -> str:
@@ -209,7 +233,7 @@ class PKIPackage:
         return self._message
 
     @message.setter
-    def message(self, value:str) -> None:
+    def message(self, value: str) -> None:
         """
         Get the message string **(rw)**.
 
@@ -220,13 +244,11 @@ class PKIPackage:
 
     @message.deleter
     def message(self) -> None:
-        """
-        Delete the stored message.
-        """
-        self._message= ""
+        """Delete the stored message."""
+        self._message = ""
 
     @property
-    def additional_files(self)->dict[str, Any]:
+    def additional_files(self) -> dict[str, Any]:
         """
         Get the dictionary of additional files **(ro)**.
 
@@ -235,13 +257,11 @@ class PKIPackage:
         return self._additional_files
 
     @additional_files.deleter
-    def additional_files(self)->None:
-        """
-        Delete all additional files.
-        """
-        self._additional_files={}
+    def additional_files(self) -> None:
+        """Delete all additional files."""
+        self._additional_files = {}
 
-    def load(self, file_path:str|Path) -> None:
+    def load(self, file_path: str | Path) -> None:
         """
         Load package data from a specified file path.
 
@@ -250,7 +270,7 @@ class PKIPackage:
         """
         self._file_path = Path(file_path)
         self._file_content: bytes = self._file_path.read_bytes()
-        self.decrypt() if b'smime.p7m' in self._file_content else ...
+        self.decrypt() if b"smime.p7m" in self._file_content else ...
         with zipfile.ZipFile(io.BytesIO(self._file_content)) as zf:
             for file_ in zf.namelist():
                 if file_ in self._data:
@@ -262,11 +282,10 @@ class PKIPackage:
                 elif file_ == "message.txt":
                     self._message = str(zf.read(file_).decode("utf-8"))
                 else:
-                    self._additional_files[file_]= zf.read(file_)
+                    self._additional_files[file_] = zf.read(file_)
 
-
-    #FIXME - caroot twice in fullchain: ca_root_creator
-    def save(self, file_path: str | Path|None = None) -> Path:
+    # DONE - caroot twice in fullchain: ca_root_creator
+    def save(self, file_path: str | Path | None = None) -> Path:
         """
         Save the package data to a file.
 
@@ -276,27 +295,45 @@ class PKIPackage:
         target_path = Path(file_path) if file_path else self._file_path
         if not target_path:
             raise ValueError("Kein Pfad zum Speichern angegeben.")
-        if not self._intermediate_certs:
+        if not self._intermediate_certs and self._data.get("caroot.crt.pem"):
             self._intermediate_certs.append(self._data["caroot.crt.pem"])
 
-        intermediate_pems = [c.public_bytes(Encoding.PEM) 
-                             for c in self._intermediate_certs if c] 
-
+        intermediate_pems = [c.public_bytes(Encoding.PEM) for c in self._intermediate_certs if c]
         if self._new_signed_certificate:
-            full_chain = validate_and_format_chain(
-                self._data["user.crt.pem"].public_bytes(Encoding.PEM),
-                *intermediate_pems, 
-                )
+            user_pem = self._data["user.crt.pem"].public_bytes(Encoding.PEM)
 
-            intermediate_pems = validate_and_format_chain(
-                *intermediate_pems
+            filtered_intermediates = [pem for pem in intermediate_pems if pem != user_pem]
+
+            full_chain = validate_and_format_chain(
+                user_pem,
+                *filtered_intermediates,
             )
+
+            intermediate_pems = validate_and_format_chain(*filtered_intermediates)
+
         else:
             full_chain = validate_and_format_chain(
                 *intermediate_pems,
             )
 
             intermediate_pems = validate_and_format_chain(*intermediate_pems[1:])
+
+        # old code with double ca_root
+        # if self._new_signed_certificate:
+        #     full_chain = validate_and_format_chain(
+        #         self._data["user.crt.pem"].public_bytes(Encoding.PEM),
+        #         *intermediate_pems,
+        #         )
+
+        #     intermediate_pems = validate_and_format_chain(
+        #         *intermediate_pems
+        #     )
+        # else:
+        #     full_chain = validate_and_format_chain(
+        #         *intermediate_pems,
+        #     )
+
+        #     intermediate_pems = validate_and_format_chain(*intermediate_pems[1:])
 
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -318,35 +355,30 @@ class PKIPackage:
 
         return target_path
 
-
     def encrypt(self) -> None:
-        """
-        Encrypt the package content.
-        """
+        """Encrypt the package content."""
         self._file_content = encrypt_bytedata(
             unencrypted_data=self._file_content,
             recipient_cert=self._data["user.crt.pem"],
             ca_key=self._private_key,
         )
 
-
     def decrypt(self) -> None:
-        """
-        Decrypt the package content.
-        """
-        self._file_content = decrypt_transport_package(self._file_content, 
-                                                       self._private_key)
+        """Decrypt the package content."""
+        self._file_content = decrypt_transport_package(self._file_content, self._private_key)
         self._encrypted = True
 
     def __repr__(self) -> str:
+        """Returns the string representation of the instance."""
         return f"{self.__class__.__name__}()"
+
 
 # !CLASS - PKIPackage:
 
 
-if __name__ == "__main__": # pragma: no cover
+if __name__ == "__main__":  # pragma: no cover
     from doctest import FAIL_FAST, testfile
-    
+
     be_verbose = False
     be_verbose = True
     option_flags = 0
@@ -373,8 +405,10 @@ if __name__ == "__main__": # pragma: no cover
             test_sum += doctestresult.attempted
             if doctestresult.failed > 0 and option_flags & FAIL_FAST:
                 print(f"Doctest result for {test_file.name}: {doctestresult}")
-                print(f"\nKeep going! You already passed {passed_files} files "
-                  f"with {test_sum} tests before this hit.")                
+                print(
+                    f"\nKeep going! You already passed {passed_files} files "
+                    f"with {test_sum} tests before this hit."
+                )
                 break  # Stop on first failure if FAIL_FAST is set
             passed_files += 1
         else:

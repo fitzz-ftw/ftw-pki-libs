@@ -36,7 +36,8 @@ class BasePKIConfig:
     This class provides the core functionality to initialize PKI paths,
     handle TOML configuration files, and manage the PKI package state.
     """
-    def __init__(self, file_name: str="test") -> None:
+
+    def __init__(self, file_name: str = "test") -> None:
         """
         Initialize the configuration directly from a file.
 
@@ -44,7 +45,7 @@ class BasePKIConfig:
         :raises PermissionError: If there are insufficient rights to create
                                  the configuration or directories.
         """
-        self._mainconfig:Path = config_file_path()
+        self._mainconfig: Path = config_file_path()
         self._usable = {
             "set_config": False,
             "set_filename": False,
@@ -59,8 +60,7 @@ class BasePKIConfig:
             write_example_config(main_content)
         self._secure_dirs: list[str] = ["private_keys"]
 
-
-    def set_file_name(self, value:str| Path) -> None:
+    def set_file_name(self, value: str | Path) -> None:
         """
         Set the filename for the configuration and adjust the extension.
 
@@ -68,8 +68,6 @@ class BasePKIConfig:
         """
         self._file_name: Path = Path(value).with_suffix(".pki")
         self._usable["set_filename"] = True
-
-
 
     def set_config(self, section: str = "") -> None:
         """
@@ -82,17 +80,17 @@ class BasePKIConfig:
                         default or root configuration is used.
         """
         self._raw_data: dict[str, str] = toml2config(section=section)
-        dirs_to_setup: list[str] = [k for k,v in self._raw_data.items() if not v=="#zip#"]
+        dirs_to_setup: list[str] = [k for k, v in self._raw_data.items() if not v == "#zip#"]
         self._raw_data["config_path"] = "#config#"
         self._raw_data["data_path"] = "#data#"
         dirs_to_setup.extend(["config_path", "data_path"])
         self._paths: dict[str, Path] = create_app_pathes(
-             self._raw_data, self._secure_dirs, *dirs_to_setup
+            self._raw_data, self._secure_dirs, *dirs_to_setup
         )
         self._in_zip: list[str] = [k for k, v in self._raw_data.items() if v == "#zip#"]
         self._usable["set_config"] = True
 
-    #FIXME - as property
+    # FIXME - as property
     def init_completed(self) -> dict[str, bool]:
         """
         Return the initialization status of the configuration components.
@@ -120,7 +118,7 @@ class BasePKIConfig:
         return self._paths["zip"]
 
     @property
-    def passphrases_path(self) -> Path|None:
+    def passphrases_path(self) -> Path | None:
         """
         Retrieve the path to the directory containing passphrase files **(ro)**.
 
@@ -129,9 +127,7 @@ class BasePKIConfig:
         return self._paths.get("passphrases", None)
 
     def handle_pki_file(self) -> None:
-        """
-        Load and process the PKI configuration file, including secure passphrase extraction.
-        """
+        """Load and process the PKI configuration file, including secure passphrase extraction."""
         if not (self.pki_path / self._file_name).is_file():
             self._pki_conf.load(self._file_name)
             passphrase_conf_file = self._pki_conf.message
@@ -146,7 +142,7 @@ class BasePKIConfig:
                 del self._pki_conf.additional_files[passphrase_conf_file]
                 del self._pki_conf.message
             self._pki_conf.to_encrypt = False
-            self._pki_conf.save(self.pki_path/ self._file_name)
+            self._pki_conf.save(self.pki_path / self._file_name)
             self._file_name.unlink(True)
         self._pki_conf.load(self.pki_path / self._file_name)
         self._usable["handle_pki_file"] = True
@@ -214,7 +210,7 @@ class BasePKIConfig:
         return self._pki_conf.fullchain if "chains" in self.in_zip else []
 
     @property
-    def own_cert(self)->x509.Certificate:
+    def own_cert(self) -> x509.Certificate:
         """
         Retrieve the primary user certificate **(ro)**.
 
@@ -222,14 +218,14 @@ class BasePKIConfig:
         """
         return self._pki_conf._data["user.crt.pem"]
 
-    def get_certs(self)->dict[str, x509.Certificate]:
+    def get_certs(self) -> dict[str, x509.Certificate]:
         """
         Retrieve all loaded certificates.
 
         :returns: A dictionary mapping certificate names to x509 objects.
         """
         return self._pki_conf._data
-    
+
     @property
     def pki(self) -> PKIPackage:
         """
@@ -269,13 +265,15 @@ class BasePKIConfig:
 
     @property
     def current_configfile_entries(self) -> dict[str, Any]:
-        """The entries of the configuration file for this configuration **(ro)**.
+        """
+        The entries of the configuration file for this configuration **(ro)**.
 
         :return: A deepcopy of the dictionary with the entries.
         """
         return deepcopy(self._raw_data)
 
     def __repr__(self) -> str:
+        """Returns the string representation of the instance."""
         return f"{self.__class__.__name__}(Path={self._path.as_posix()})"
 
 
@@ -313,13 +311,13 @@ class LeafPKIConfig(BasePKIConfig):
     applications that interact within the PKI infrastructure.
     """
 
-    def __init__(self, file_name: str  = "leaf.toml") -> None:
+    def __init__(self, file_name: str = "leaf.toml") -> None:
         """
         Initialize the Leaf PKI configuration.
 
         :param file_name: Name of the configuration file.
         """
-        super().__init__(file_name )
+        super().__init__(file_name)
         self.set_config()
 
 
@@ -335,7 +333,7 @@ class RootSignerPKIConfig(BasePKIConfig):
     including secure storage for passphrases and chain extensions.
     """
 
-    def __init__(self, file_name: str = "rsign.toml", section:str="caroot") -> None:
+    def __init__(self, file_name: str = "rsign.toml", section: str = "caroot") -> None:
         """
         Initialize the Root Signer configuration.
 
@@ -345,7 +343,7 @@ class RootSignerPKIConfig(BasePKIConfig):
         self._secure_dirs.append("passphrases")
         self.set_config(section=section)
 
-    def private_key(self, key_name: str="CA.key.pem") -> bytes:
+    def private_key(self, key_name: str = "CA.key.pem") -> bytes:
         """
         Retrieve the content of a private key.
 
@@ -366,6 +364,23 @@ class RootSignerPKIConfig(BasePKIConfig):
         """
         return self._paths["passphrases"]
 
+    @property
+    def ossl_db_path(self) -> Path:
+        """
+        The directory path of the OpenSSL database **(ro)**.
+
+        :returns: The path object pointing to the OpenSSL database.
+        """
+        return self._paths["ossl-db"]
+
+    @property
+    def pki_zodb_path(self) -> Path:
+        """
+        The directory path of the PKI ZODB database **(ro)**.
+
+        :returns: The path object pointing to the PKI ZODB database.
+        """
+        return self._paths["pki-zodb"]
 
     @property
     def policy_files(self):
@@ -387,7 +402,7 @@ class RootSignerPKIConfig(BasePKIConfig):
         toml = self._pki_conf.additional_files[policyname].decode("utf-8")
         return _get_toml_policy_data("dn", file_content=toml, section=section)
 
-    def get_extentions(self, policyname:str, section:str=""):
+    def get_extentions(self, policyname: str, section: str = ""):
         """
         Extract extensions from a specific policy file.
 
@@ -401,6 +416,7 @@ class RootSignerPKIConfig(BasePKIConfig):
 
 # !CLASS - Root Signer Configuration
 
+
 # CLASS - Intermediate Configuration
 class IntermedPKIConfig(RootSignerPKIConfig):
     """
@@ -410,7 +426,7 @@ class IntermedPKIConfig(RootSignerPKIConfig):
     certificate policies and specific policy file extensions.
     """
 
-    def __init__(self, file_name: str = "intermediate", section:str="intermediate") -> None:
+    def __init__(self, file_name: str = "intermediate", section: str = "intermediate") -> None:
         """
         Initialize the Intermediate CA configuration.
 
@@ -419,14 +435,13 @@ class IntermedPKIConfig(RootSignerPKIConfig):
         super().__init__(file_name, section=section)
 
     @property
-    def policies(self) -> Path|None:
+    def policies(self) -> Path | None:
         """
         The path to the directory where certificate policies are stored **(ro)**.
 
         :returns: The directory path for policy files.
         """
         return self._paths.get("policies", self._paths.get("zip"))
-        
 
     @property
     def ext_policy(self) -> str:
@@ -436,6 +451,7 @@ class IntermedPKIConfig(RootSignerPKIConfig):
         :returns: The configured extension for policies.
         """
         return ".policy"
+
 
 # !CLASS - Intermediate Configuration
 
@@ -454,7 +470,6 @@ if __name__ == "__main__":  # pragma: no cover
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
     test_files = [
         "get_started_configuration.rst",
-        # "get_started_develop_config_reader.rst"
     ]
     for file in test_files:
         test_file = testfiles_dir / file

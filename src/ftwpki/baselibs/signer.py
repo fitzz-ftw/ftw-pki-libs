@@ -7,11 +7,13 @@ signer
 ===============================
 
 This module provides the CertificateSigner class for issuing X.509
-certificates from CSRs using a CA authority. (rw)
+certificates from CSRs using a CA authority. 
 """
 
 import datetime
+from copy import deepcopy
 from pathlib import Path
+import sys
 from typing import cast
 
 from cryptography import x509
@@ -25,7 +27,7 @@ from ftwpki.baselibs.validate import validate_uri
 
 class CertificateSigner:
     """
-    Authority for signing Certificate Signing Requests. (rw)
+    Authority for signing Certificate Signing Requests. 
 
     Acts as an issuer to transform CSRs into signed certificates,
     automatically handling AIA and CDP extensions.
@@ -33,7 +35,7 @@ class CertificateSigner:
 
     def __init__(self, ca_cert: x509.Certificate, ca_key: rsa.RSAPrivateKey):
         """
-        Initialize with CA certificate and private key. (rw)
+        Initialize with CA certificate and private key. 
 
         :param ca_cert: The issuer's certificate.
         :param ca_key: The issuer's private key.
@@ -47,9 +49,9 @@ class CertificateSigner:
         policy: BasePolicy,
         validity_days: int = 365,
         *,
-        ocspURI:str="",
-        crlURI:str="",
-        caIssuerURI:str="",
+        ocspURI: str = "",
+        crlURI: str = "",
+        caIssuerURI: str = "",
         **kwargs,
     ) -> x509.Certificate:
         """
@@ -88,8 +90,25 @@ class CertificateSigner:
             )
         )
 
+        extracted_kwargs = {}
+        try:
+            san_extension = csr.extensions.get_extension_for_class(x509.SubjectAlternativeName)
+            extracted_kwargs = policy.extract_san_kwargs_from_extension(san_extension.value)
+        except x509.ExtensionNotFound:
+            # print(f"{__file__} L 98: No SAN Extention", file=sys.stderr)
+            pass
+
+        # 2. Vorgaben aus kwargs mit den extrahierten CSR-Werten zusammenführen (Listen erweitern)
+        effective_kwargs = deepcopy(kwargs)
+        for key, values in extracted_kwargs.items():
+            if key in effective_kwargs:
+                # Vorhandene Liste erweitern (und ggf. Duplikate vermeiden, falls gewollt)
+                effective_kwargs[key] = list(set(effective_kwargs[key] + values))
+            else:
+                effective_kwargs[key] = values
+
         # Apply extensions from the provided policy
-        for ext, critical in policy.get_extensions(**kwargs):
+        for ext, critical in policy.get_extensions(**effective_kwargs):
             builder = builder.add_extension(ext, critical=critical)
 
         # Authority Key Identifier from CA certificate
@@ -108,7 +127,7 @@ class CertificateSigner:
 
     def get_pem(self, cert: x509.Certificate) -> bytes:
         """
-        Serialize the certificate to PEM format. (ro)
+        Serialize the certificate to PEM format. 
 
         :param cert: The certificate object to serialize.
         :returns: PEM encoded bytes.
@@ -117,7 +136,7 @@ class CertificateSigner:
 
     def __repr__(self) -> str:
         """
-        Return the canonical string representation. (rw)
+        Return the canonical string representation. 
 
         :returns: String containing the class name and issuer.
         """
@@ -126,9 +145,7 @@ class CertificateSigner:
     def _add_authority_information_access(
         self, builder: x509.CertificateBuilder, ocsp_uri: str = "", issuer_uri: str = ""
     ) -> x509.CertificateBuilder:
-        """
-        Adds the AIA extension (OCSP and/or CA Issuers). (rw)
-        """
+        """Adds the AIA extension (OCSP and/or CA Issuers)."""
         descriptions: list[x509.AccessDescription] = []
         if ocsp_uri := validate_uri(ocsp_uri.strip(), True, "oscp").strip():
             descriptions.append(
@@ -150,9 +167,7 @@ class CertificateSigner:
     def _add_crl_distribution_points(
         self, builder: x509.CertificateBuilder, crl_uri: str = ""
     ) -> x509.CertificateBuilder:
-        """
-        Adds the CRL Distribution Points (CDP) extension. (rw)
-        """
+        """Adds the CRL Distribution Points (CDP) extension."""
         if validated_crl := validate_uri(crl_uri, no_https=True, uri_type="crl"):
             dist_point = x509.DistributionPoint(
                 full_name=[x509.UniformResourceIdentifier(validated_crl)],

@@ -28,6 +28,12 @@ FTW PKI Baselibraries
     ftwpki.baselibs.configuration
     ftwpki.baselibs.package
     ftwpki.baselibs.workflows
+    ftwpki.baselibs.zodb
+    ftwpki.baselibs.zodb.cert2object
+    ftwpki.baselibs.zodb.certdb
+    ftwpki.baselibs.zodb.certificates
+    ftwpki.baselibs.zodb.export2sqlite
+
 
 
 

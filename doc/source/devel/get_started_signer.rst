@@ -60,7 +60,7 @@ Signer und eine einfache Policy initialisieren
 
 Den CSR signieren. 
 
->>> signed_cert = signer.sign(csr=csr, policy=policy, validity_days=365)
+>>> signed_cert = signer.sign(csr=csr, policy=policy, validity_days=365, dns_names=["my.excample.org"])
 >>> pem_data = signer.get_pem(signed_cert)
 
 Überprüfung
@@ -153,6 +153,8 @@ Subject:
              digital_signature, key_encipherment
         extendedKeyUsage:
              serverAuth, clientAuth
+        subjectAltName: 
+             <SubjectAlternativeName(<GeneralNames([<DNSName(value='service-01.internal')>])>)>
         authorityKeyIdentifier:
              b'...'
         authorityInfoAccess:
@@ -198,6 +200,8 @@ Extensions:
             digital_signature, key_encipherment
     extendedKeyUsage:
             serverAuth, clientAuth
+    subjectAltName: 
+            <SubjectAlternativeName(<GeneralNames([<DNSName(value='service-01.internal')>])>)>
     authorityKeyIdentifier:
             b'\x04\xc9\xe8\xb40Uu^\xe7\xbdf\x88>\xa0<\x01e\xcfZ\x98'
     authorityInfoAccess:
