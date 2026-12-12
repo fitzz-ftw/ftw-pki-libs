@@ -13,12 +13,13 @@ certificates from CSRs using a CA authority.
 import datetime
 from copy import deepcopy
 from pathlib import Path
-import sys
 from typing import cast
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.asymmetric import ec
+
+# from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.types import CertificateIssuerPublicKeyTypes
 
 from ftwpki.baselibs.policies import BasePolicy
@@ -33,7 +34,8 @@ class CertificateSigner:
     automatically handling AIA and CDP extensions.
     """
 
-    def __init__(self, ca_cert: x509.Certificate, ca_key: rsa.RSAPrivateKey):
+    # def __init__(self, ca_cert: x509.Certificate, ca_key: rsa.RSAPrivateKey):
+    def __init__(self, ca_cert: x509.Certificate, ca_key: ec.EllipticCurvePrivateKey):
         """
         Initialize with CA certificate and private key. 
 
@@ -123,6 +125,7 @@ class CertificateSigner:
         skid = x509.SubjectKeyIdentifier.from_public_key(public_key)
         builder = builder.add_extension(skid, critical=False)
 
+         
         return builder.sign(self._ca_key, hashes.SHA512())
 
     def get_pem(self, cert: x509.Certificate) -> bytes:

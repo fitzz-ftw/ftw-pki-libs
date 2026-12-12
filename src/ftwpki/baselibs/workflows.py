@@ -15,7 +15,6 @@ and packaging of PKI configuration data.
 """
 
 from pathlib import Path
-import sys
 
 from cryptography import x509
 from securify.input.password import PasswordDoubleCheck
@@ -25,6 +24,7 @@ from ftwpki.baselibs.cert_request import CertificateRequest
 from ftwpki.baselibs.configuration import BasePKIConfig
 from ftwpki.baselibs.core import (
     create_distinguished_name,
+    generate_ec_key_pair,
     generate_rsa_key_pair,
     load_private_key_from_pem,
     save_pem,
@@ -150,9 +150,14 @@ class CSRWorkflow:
     def key_pair_creation(self) -> None:
         """Create a new RSA key pair."""
         # SECTION - Keypair Creation
-        self._private_key, _ = generate_rsa_key_pair(
-            passphrase=self._password if self._password else None, key_size=4096
-        )
+        if isinstance(self._policy, UserPolicy):
+            self._private_key, _ = generate_rsa_key_pair(
+                passphrase=self._password if self._password else None, key_size=4096
+            )
+        else:
+            self._private_key, _ = generate_ec_key_pair(
+                passphrase=self._password if self._password else None
+            )
         # !SECTION - Keypair Creation
 
     def save_keys(self) -> None:

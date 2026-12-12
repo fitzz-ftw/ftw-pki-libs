@@ -85,6 +85,7 @@ class CertificateRequest:
         builder = self.verify_input_arguments(keep=True, **kwargs)
         ski = x509.SubjectKeyIdentifier.from_public_key(private_key.public_key())
         builder = builder.add_extension(ski, critical=False) if builder else None
+        #ANCHOR - hashes SHA512 ersetzen?
         self._csr = builder.sign(private_key, hashes.SHA512()) if builder else None
         return self
 

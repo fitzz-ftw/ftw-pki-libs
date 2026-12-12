@@ -24,13 +24,14 @@ from fitzzftw.zodblibs.observ_dict import ObserverableDict, field_factory_observ
 
 from ftwpki.baselibs.cert_data import CertificateRevocationListBase
 
+ 
 SupportedHash = Union[
-    hashes.SHA224,
-    hashes.SHA256,
+    # hashes.SHA224,
+    # hashes.SHA256,
     hashes.SHA384,
     hashes.SHA512,
-    hashes.SHA3_224,
-    hashes.SHA3_256,
+    # hashes.SHA3_224,
+    # hashes.SHA3_256,
     hashes.SHA3_384,
     hashes.SHA3_512,
 ]
@@ -56,10 +57,12 @@ class ZODBCertificateRevocationList(CertificateRevocationListBase):
             self.revoked_certificates.parent = self
 
 
+ 
 def build_cryptography_crl(
     crl_container: CertificateRevocationListBase,
     private_key: CertificateIssuerPrivateKeyTypes,
-    algorithm: SupportedHash = hashes.SHA256(),  # noqa: B008
+    # algorithm: SupportedHash = hashes.SHA256(),  # noqa: B008
+    algorithm: SupportedHash = hashes.SHA512(),  # noqa: B008
 ) -> x509.CertificateRevocationList:
     """
     Transforms the internal CertificateRevocationListBase into a signed

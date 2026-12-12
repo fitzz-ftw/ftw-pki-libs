@@ -26,6 +26,13 @@ True
 >>> b"BEGIN PUBLIC KEY" in pub_pem
 True
 
+Nun mit Eliptic Curve:
+
+>>> from ftwpki.baselibs.core import generate_ec_key_pair
+>>> priv_ec_pem, pub_ec_pem = generate_ec_key_pair(passw)
+>>> priv_ec_pem.startswith(b"-----BEGIN ENCRYPTED PRIVATE KEY-----")
+True
+
 
 3. Identitäten (create_distinguished_name)
 ------------------------------------------

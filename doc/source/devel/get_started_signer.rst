@@ -212,6 +212,21 @@ Extensions:
     subjectKeyIdentifier:
             b'w\xf1\x87\xa9\xbe\x80\xf4\xa7\xf1.~\x81\xc3S\xfe\xbc\xd2\xf8\xeb\xa7'
 
+>>> from cryptography import x509
+>>> from cryptography.hazmat.primitives import hashes
+>>> from cryptography.hazmat.primitives.asymmetric import ec
+>>> from cryptography.x509.oid import NameOID
+>>> no_san_key = ec.generate_private_key(ec.SECP256R1())
+>>> no_san_csr = (
+...     x509.CertificateSigningRequestBuilder()
+...     .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "no-san.internal")]))
+...     .sign(no_san_key, hashes.SHA256())
+... )
+>>> cert_no_san = signer.sign(csr=no_san_csr, policy=policy, validity_days=365)
+>>> cert_no_san.subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value
+'no-san.internal'
+
+
 
 
 >>> env.clean_home()

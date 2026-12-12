@@ -21,45 +21,86 @@ The module relies on the 'cryptography' library for secure implementation
 of all cryptographic primitives.
 """
 
-import datetime
 import re
 import stat
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import cast
+from typing import Union, cast
 
 from cryptography import x509
 from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
-from cryptography.x509.oid import NameOID
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from cryptography.hazmat.primitives.asymmetric.ec import (
+    EllipticCurvePrivateKey,
+    EllipticCurvePublicKey,
+)
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey, RSAPublicKey
+from cryptography.x509 import NameOID
 
 from ftwpki.baselibs.data import CertificateRecord, CertificateStatus
 from ftwpki.baselibs.exceptions import PKIEncryptionError
+
+DEFAULT_CURVE: ec.EllipticCurve = ec.SECP384R1()
+
+PKIPrivateKey = Union[EllipticCurvePrivateKey, RSAPrivateKey]
+PKIPublicKey = Union[EllipticCurvePublicKey, RSAPublicKey]
+
 
 
 # FUNCTION - generate_rsa_key_pair
 def generate_rsa_key_pair(passphrase: str | None, key_size: int = 4096) -> tuple[bytes, bytes]:
     """
-    Generate a standard-compliant RSA key pair. 
+    Generate an RSA key pair in PEM format.
 
-    The private key is secured using the PKCS8 format and the best available
-    encryption method. The public key is exported using the
-    SubjectPublicKeyInfo format.
+    Encrypts the private key with PKCS#8 when a passphrase is given.
+    Exports the public key in SubjectPublicKeyInfo format.
 
-    :param passphrase: The secret string used to encrypt the private key.
-    :param key_size: The bit length of the RSA key. Defaults to 4096.
-    :raises ValueError: If the key size is too short or invalid.
-    :raises TypeError: If the passphrase is not a string.
-    :returns: A tuple containing the encrypted private key and the
-              public key, both in PEM format.
-    """
-    # RSA Key-Objekt erzeugen
-    private_key_obj = rsa.generate_private_key(public_exponent=65537, key_size=key_size)
+    :param passphrase: Passphrase to encrypt the private key, or None.
+    :param key_size: RSA key size in bits. Defaults to 4096.
+    :raises ValueError: If the key size is invalid.
+    :raises TypeError: If the passphrase is not a string or None.
+    :returns: Tuple of (private_key_pem, public_key_pem).
+    """    
+    private_key_obj:RSAPrivateKey = rsa.generate_private_key(public_exponent=65537, 
+                                                             key_size=key_size)
 
-    # Verschlüsselungs-Algorithmus wählen
     if passphrase:
         encryption = serialization.BestAvailableEncryption(passphrase.encode())
+    else:
+        encryption = serialization.NoEncryption()
+
+    private_pem = private_key_obj.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=encryption,
+    )
+
+    public_pem = private_key_obj.public_key().public_bytes(
+        encoding=serialization.Encoding.PEM, format=serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+
+    return private_pem, public_pem
+
+# !FUNCTION - generate_rsa_key_pair
+# FUNCTION - generate_ec_key_pair
+def generate_ec_key_pair(passphrase: str | None) -> tuple[bytes, bytes]:
+    """
+    Generate an elliptic curve key pair in PEM format using the default curve.
+
+    Encrypts the private key with PKCS#8 when a passphrase is given.
+    Exports the public key in SubjectPublicKeyInfo format.
+
+    :param passphrase: Passphrase to encrypt the private key, or None.
+    :raises TypeError: If the passphrase is not a string or None.
+    :returns: Tuple of (private_key_pem, public_key_pem).
+    """
+
+    # EC Key-Objekt erzeugen (P-384)
+    private_key_obj: EllipticCurvePrivateKey = ec.generate_private_key(curve=DEFAULT_CURVE)
+    # Verschlüsselungs-Algorithmus wählen
+    if passphrase:
+        encryption = serialization.BestAvailableEncryption(passphrase.encode()) #<- Zeile 103
     else:
         encryption = serialization.NoEncryption()
 
@@ -76,10 +117,7 @@ def generate_rsa_key_pair(passphrase: str | None, key_size: int = 4096) -> tuple
     )
 
     return private_pem, public_pem
-
-
-# !FUNCTION - generate_rsa_key_pair
-
+# !FUNCTION - generate_ec_key_pair
 
 # FUNCTION - create_distinguished_name
 def create_distinguished_name(
@@ -92,12 +130,12 @@ def create_distinguished_name(
     email_address: str = ".",
 ) -> x509.Name:
     """
-    Create an X.509 Distinguished Name object. 
+    Create an X.509 Distinguished Name object.
 
     This function builds a name object using standard identity attributes
     like country, organization, and common name. Optional fields like
     the organizational unit and email address are added if they are not
-    set to a dot.
+    set to a dot (`.`).
 
     :param common_name: The common name for the subject.
     :param country: The two-letter country code.
@@ -127,18 +165,16 @@ def create_distinguished_name(
 
     return x509.Name(attributes)
 
-
 # !FUNCTION - create_distinguished_name
-
 
 # FUNCTION - save_pem
 def save_pem(data: bytes, target_path: Path, is_private: bool = False) -> None:
     """
-    Save PEM encoded data to a file with specific permissions. 
+    Save PEM encoded data to a file and create parent directories if needed.
 
     The function ensures that the target directory exists before writing.
     If the data is marked as private, the file permissions are restricted
-    to owner-read and owner-write only.
+    to owner-read and owner-write only (mode: 0600).
 
     :param data: The byte content in PEM format to be stored.
     :param target_path: The full file system path where the file is saved.
@@ -155,11 +191,10 @@ def save_pem(data: bytes, target_path: Path, is_private: bool = False) -> None:
 
 # !FUNCTION - save_pem
 
-
 # FUNCTION - get_pem_bytes
 def get_pem_bytes(item: x509.Certificate | x509.CertificateSigningRequest) -> bytes:
     """
-    Convert a cryptography object to PEM encoded bytes. 
+    Convert a certificate or CSR object to PEM encoded bytes.
 
     This function takes an X.509 certificate or a certificate signing
     request and transforms it into a byte string using PEM encoding.
@@ -173,11 +208,10 @@ def get_pem_bytes(item: x509.Certificate | x509.CertificateSigningRequest) -> by
 
 # !FUNCTION - get_pem_bytes
 
-
 # FUNCTION - create_chain_bytes
 def create_chain_bytes(certificates: list[x509.Certificate]) -> bytes:
     """
-    Combine multiple certificate objects into a single PEM byte string. 
+    Combine multiple certificate objects into a single PEM byte string.
 
     This function iterates through a list of X.509 certificates and
     joins their PEM representations into a single byte sequence. This
@@ -196,11 +230,13 @@ def create_chain_bytes(certificates: list[x509.Certificate]) -> bytes:
 
 # !FUNCTION - create_chain_bytes
 
-
 # FUNCTION - extract_certs_from_chain
 def extract_certs_from_chain(chain_bytes: bytes) -> list[x509.Certificate]:
     """
-    Extract certificates using regex to handle arbitrary line breaks or artifacts.
+    Extract all PEM certificates from a byte block.
+
+    Uses a regular expression to find PEM certificate blocks even with extra
+    whitespace or surrounding text.
 
     :param chain_bytes: The raw bytes containing the certificate chain.
     :raises cryptography.exceptions.UnsupportedAlgorithm: If the cert format is invalid.
@@ -218,11 +254,10 @@ def extract_certs_from_chain(chain_bytes: bytes) -> list[x509.Certificate]:
 
 # !FUNCTION - extract_certs_from_chain
 
-
 # FUNCTION - private_key_to_pem
-def private_key_to_pem(key_obj: RSAPrivateKey) -> bytes:
+def private_key_to_pem(key_obj: PKIPrivateKey) -> bytes:
     """
-    Convert an RSA private key object to PEM format.
+    Convert an private key object to PEM format.
 
     :param key_obj: The RSA private key object.
     :raises TypeError: If the provided key object is not a valid RSA key.
@@ -238,21 +273,20 @@ def private_key_to_pem(key_obj: RSAPrivateKey) -> bytes:
 
 # !FUNCTION - private_key_to_pem
 
-
 # FUNCTION - load_private_key_from_pem
-def load_private_key_from_pem(pem_data: bytes, passphrase: str | None) -> rsa.RSAPrivateKey:
+def load_private_key_from_pem(pem_data: bytes, passphrase: str | None) -> PKIPrivateKey:
     """
-    Load an encrypted RSA private key from PEM data. 
+    Load an RSA or elliptic curve private key from PEM bytes.
 
     This function reads a private key in PKCS8 format. It uses the
     provided passphrase to decrypt the data. If the key is not an
-    RSA private key, an error is raised.
+    RSA or elliptic curve private key, an error is raised.
 
     :param pem_data: The encrypted byte content in PEM format.
     :param passphrase: The secret string used to decrypt the key.
     :raises PKIEncryptionError: If the decryption fails due to a wrong
                                 passphrase or unsupported algorithm.
-    :raises ValueError: If the loaded key is not of the type RSA.
+    :raises ValueError: If the key is neither an RSA nor an EC private key.
     :returns: A private key object used for cryptographic operations.
     """
     try:
@@ -265,18 +299,18 @@ def load_private_key_from_pem(pem_data: bytes, passphrase: str | None) -> rsa.RS
             "Could not decrypt or load the private key. Check your passphrase."
         ) from e  # noqa: E501
 
-    if not isinstance(key, rsa.RSAPrivateKey):
-        raise ValueError("The provided key is not an RSA private key.")
+    if not (isinstance(key, rsa.RSAPrivateKey) 
+        or isinstance(key, ec.EllipticCurvePrivateKey) ):
+        raise ValueError("The provided key is not an RSA or EllipticCurve private key.")
     return key
 
 
 # !FUNCTION - load_private_key_from_pem
 
-
 # FUNCTION - load_certificate_from_pem
 def load_certificate_from_pem(pem_data: bytes) -> x509.Certificate:
     """
-    Load a PEM encoded certificate into a cryptography object. 
+    Load a PEM encoded X.509 certificate into a cryptography object.
 
     This function transforms a certificate from its PEM byte format into
     an internal object for further processing or inspection.
@@ -291,11 +325,10 @@ def load_certificate_from_pem(pem_data: bytes) -> x509.Certificate:
 
 # !FUNCTION - load_certificate_from_pem
 
-
 # FUNCTION - load_csr_from_pem
 def load_csr_from_pem(pem_data: bytes) -> x509.CertificateSigningRequest:
     """
-    Load a PEM encoded CSR into a cryptography object. 
+    Load a PEM encoded CSR into a cryptography object.
 
     This function transforms a certificate signing request from its PEM
     byte format into an internal object for further processing.
@@ -310,11 +343,13 @@ def load_csr_from_pem(pem_data: bytes) -> x509.CertificateSigningRequest:
 
 # !FUNCTION - load_csr_from_pem
 
-
 # FUNCTION - convert_pem_to_der
 def convert_pem_to_der(pem_bytes: bytes, is_key: bool = False, password: str = "") -> bytes:
     """
-    Convert PEM encoded data into DER binary format **(rw)**.
+    Convert PEM encoded key or certificate data into DER binary format.
+
+    Converts private keys as unencrypted PKCS#8 DER and certificates as
+    SubjectPublicKeyInfo DER.
 
     :param pem_bytes: The input data in PEM format.
     :param is_key: Flag to indicate if the input is a private key.
@@ -342,14 +377,13 @@ def convert_pem_to_der(pem_bytes: bytes, is_key: bool = False, password: str = "
 
 #!FUNCTION - convert_pem_to_der
 
-
 # FUNCTION - create_csr_name
 def create_csr_name(*args: str, suffix: str = ".csr") -> str:
     """
-    Create a file name for a Certificate Signing Request. 
+    Create a file name for a Certificate Signing Request.
 
     This function joins all provided string arguments with underscores
-    and replaces spaces with hyphens. It appends the '.csr' extension
+    and replaces spaces with hyphens. It appends the `suffix`
     to the final string.
 
     :param args: Multiple strings used to build the file name.
@@ -361,17 +395,16 @@ def create_csr_name(*args: str, suffix: str = ".csr") -> str:
 
 # !FUNCTION - create_csr_name
 
-
 # FUNCTION - cert_to_record
 def cert_to_record(cert: x509.Certificate, status: CertificateStatus = "V") -> CertificateRecord:
     """
-    Convert an X.509 certificate object into a standardized record format. 
+    Convert an X.509 certificate object into a standardized record format.
 
     This function extracts key metadata from a certificate and returns
     a record suitable for database storage or indexing. It processes
     the status, expiry date, serial number, and subject string.
 
-    :param cert: The certificate object to be converted.
+    :param cert: The X.509 certificate object to be converted.
     :param status: The validation status of the certificate. Defaults to "V".
     :raises AttributeError: If the certificate object is missing required attributes.
     :returns: A structured record containing the certificate information.
@@ -387,15 +420,17 @@ def cert_to_record(cert: x509.Certificate, status: CertificateStatus = "V") -> C
 
 # !FUNCTION - cert_to_record
 
-
 # FUNCTION - revoke_record
 def revoke_record(record: CertificateRecord, reason: str = "") -> CertificateRecord:
     """
-    Create a new certificate record with a revoked status. 
+    Create a new certificate record with a revoked status.
 
     This function takes an existing record and returns a copy with the
     status set to 'R'. It adds a UTC timestamp and an optional reason
     to the revocation field.
+
+    Formats `revocation_date` in UTC as `YYMMDDHHMMSSZ` or
+    `YYMMDDHHMMSSZ,<reason>` when `reason` is non-empty.
 
     :param record: The existing valid certificate record.
     :param reason: The explanation for the revocation. Defaults to "".
@@ -404,7 +439,7 @@ def revoke_record(record: CertificateRecord, reason: str = "") -> CertificateRec
     :returns: A new record object with updated revocation data.
     """
     # Aktueller UTC-Zeitstempel im OpenSSL-Format: YYMMDDHHMMSSZ
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.now(timezone.utc)
     rev_ts = now.strftime("%y%m%d%H%M%SZ")
 
     # Wenn ein Grund angegeben wurde, wird er mit Komma angehängt
@@ -416,16 +451,15 @@ def revoke_record(record: CertificateRecord, reason: str = "") -> CertificateRec
 
 # !FUNCTION - revoke_record
 
-
 # FUNCTION - create_crl
 def create_crl(
     revoked_records: list[CertificateRecord],
     ca_cert: x509.Certificate,
-    ca_key: rsa.RSAPrivateKey,
+    ca_key: PKIPrivateKey,
     next_update_days: int = 30,
 ) -> x509.CertificateRevocationList:
     """
-    Create a signed Certificate Revocation List from a list of records. 
+    Create a signed Certificate Revocation List from a list of records.
 
     This function builds a CRL by filtering records for a revoked status.
     It extracts revocation dates and reasons, adds them to a list
@@ -439,7 +473,7 @@ def create_crl(
     :raises ValueError: If the serial number or dates are in an invalid format.
     :raises AttributeError: If the CA key or certificate is incompatible.
     :raises Exception: If the signing process fails.
-    :returns: A signed CRL object containing all revoked certificates.
+    :returns: A signed X.509 CertificateRevocationList object containing all revoked certificates.
     """
     OPENSSL_REASON_MAP = {
         "unspecified": "unspecified",
@@ -452,12 +486,12 @@ def create_crl(
         "privilegeWithdrawn": "privilege_withdrawn",
         "AACompromise": "aa_compromise",
     }
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.now(timezone.utc)
     builder = x509.CertificateRevocationListBuilder()
 
     builder = builder.issuer_name(ca_cert.subject)
     builder = builder.last_update(now)
-    builder = builder.next_update(now + datetime.timedelta(days=next_update_days))
+    builder = builder.next_update(now + timedelta(days=next_update_days))
 
     for record in revoked_records:
         # Nur Records im Status 'R' (Revoked) gehören in die CRL
@@ -466,8 +500,8 @@ def create_crl(
 
         # Zerlege revocation_date (YYMMDDHHMMSSZ[,reason])
         parts = record.revocation_date.split(",")
-        rev_date = datetime.datetime.strptime(parts[0], "%y%m%d%H%M%SZ").replace(
-            tzinfo=datetime.timezone.utc
+        rev_date = datetime.strptime(parts[0], "%y%m%d%H%M%SZ").replace(
+            tzinfo=timezone.utc
         )
 
         rev_builder = x509.RevokedCertificateBuilder()
@@ -486,17 +520,16 @@ def create_crl(
                 pass  # Unbekannte Gründe ignorieren
 
         builder = builder.add_revoked_certificate(rev_builder.build())
-
+         
     return builder.sign(ca_key, hashes.SHA512())
 
 
 # !FUNCTION - create_crl
 
-
 # FUNCTION - get_subject_dict
 def get_subject_dict(item: x509.Certificate | x509.CertificateSigningRequest) -> dict[str, str]:
     """
-    Extract the subject attributes from a certificate or request as a dictionary. 
+    Extract the subject attributes from a certificate or request as a dictionary.
 
     This function iterates through all attributes in the subject of the
     provided object. It maps each attribute name to its string value
@@ -513,7 +546,13 @@ def get_subject_dict(item: x509.Certificate | x509.CertificateSigningRequest) ->
 
 # !FUNCTION - get_subject_dict
 
+
 if __name__ == "__main__":  # pragma: no cover
+    # import cryptography
+    # from cryptography.hazmat.primitives.serialization import pkcs7
+    # print(f"PATH: {cryptography.__file__}")
+    # print(f"VERSION: {cryptography.__version__}")
+    # print(f"OPTIONS: {dir(pkcs7.PKCS7Options)}")
     from doctest import FAIL_FAST, testfile
 
     be_verbose = False
@@ -522,24 +561,35 @@ if __name__ == "__main__":  # pragma: no cover
     option_flags = FAIL_FAST
     test_sum = 0
     test_failed = 0
+    passed_files = 0
 
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[3] / "doc/source/devel"
-    test_file = testfiles_dir / "get_started_core.rst"
-
-    if test_file.exists():
-        print(f"--- Running Doctest for {test_file.name} ---")
-        doctestresult = testfile(
-            str(test_file),
-            module_relative=False,
-            verbose=be_verbose,
-            optionflags=option_flags,
-        )
-        test_failed += doctestresult.failed
-        test_sum += doctestresult.attempted
-        if test_failed == 0:
-            print(f"\nDocTests passed without errors, {test_sum} tests.")
+    test_files = ["get_started_core.rst",]
+    for file in test_files:
+        test_file = testfiles_dir / file
+        if test_file.exists():
+            print(f"--- Running Doctest for {test_file.name} ---")
+            doctestresult = testfile(
+                str(test_file),
+                module_relative=False,
+                verbose=be_verbose,
+                optionflags=option_flags,
+            )
+            test_failed += doctestresult.failed
+            test_sum += doctestresult.attempted
+            if doctestresult.failed > 0 and option_flags & FAIL_FAST:
+                print(f"Doctest result for {test_file.name}: {doctestresult}")
+                print(
+                    f"\nKeep going! You already passed {passed_files} files "
+                    f"with {test_sum} tests before this hit."
+                )
+                break  # Stop on first failure if FAIL_FAST is set
+            passed_files += 1
         else:
-            print(f"\nDocTests failed: {test_failed} tests.")
+            print(f"⚠️ Warning: Test file {test_file.name} not found.")
+    if test_failed == 0:
+        print(f"\nDocTests passed without errors, {test_sum} tests.")
     else:
-        print(f"⚠️ Warning: Test file {test_file.name} not found.")
+        if not option_flags & FAIL_FAST:
+            print(f"\nDocTests failed: {test_failed} tests out of {test_sum}.")

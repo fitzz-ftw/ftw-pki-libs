@@ -1,0 +1,26 @@
+[identity.dn]
+countryName = "DE"
+organizationName = "Muster-Verband e.V."
+commonName = "intern.example.org"
+localityName = "Hamburg"
+organizationalUnitName = "Infrastruktur und Dienste"
+[identity.san]
+# Beispiel für RegisteredID (OID als String)
+oids = ["1.2.3.4.5.6.7"]
+
+# Beispiel für DirectoryName (X.500 Distinguished Name)
+directory_names = ["CN=Test User, OU=Development, O=FTW, C=DE"]
+
+[remote]
+web_usr = "wwww-user"
+web_grp = "www-group"
+
+[remote.path]
+private_key = "etc/.private"
+fullchain = "etc/chains"
+rootca = "etc/rootCa"
+
+[remote.name]
+private_key = "my_key.key"
+fullchain = "chainfull.chain"
+rootca = "caroot.cert"

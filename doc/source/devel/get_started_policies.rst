@@ -194,7 +194,7 @@ User-Policies unterscheiden zwischen DNS-Namen und E-Mail-Adressen (RFC822Name).
 ...        x509.NameAttribute(x509.NameOID.COMMON_NAME, "Client Server Node"),
 ...    ])
 
->>> san_ext={"emails": ["admin@example.org",], 
+>>> san_ext={"email_addresses": ["admin@example.org",], 
 ...     "dns_names": ["desktop-01.org",], 
 ...     "ip_addresses": ["192.168.20.1"],
 ...     "uris": ["https://example.org/profile#admin"],
@@ -215,6 +215,7 @@ Prüfung der unterschiedlichen Typen (RFC822 vs DNS)
 ...     print(f"{type(name).__name__}: {name.value}")
 DNSName: desktop-01.org
 IPAddress: 192.168.20.1
+RFC822Name: admin@example.org
 UniformResourceIdentifier: https://example.org/profile#admin
 RegisteredID: <ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>
 DirectoryName: <Name(...)>
@@ -232,7 +233,8 @@ DirectoryName: <Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>
 
 >>> policy.extract_san_kwargs_from_extension(san_obj) #doctest: +NORMALIZE_WHITESPACE
 {'dns_names': ['desktop-01.org'], 
- 'ip_addresses': ['192.168.20.1'], 
+ 'ip_addresses': ['192.168.20.1'],
+ 'email_addresses': ['admin@example.org'], 
  'uris': ['https://example.org/profile#admin'], 
  'oids': [<ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>], 
  'directory_names': [<Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>]}

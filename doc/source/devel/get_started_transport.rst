@@ -112,15 +112,23 @@ True
 Technischer Check: Enthält das Ergebnis die S/MIME Header?
 
 >>> b"Content-Type: application/pkcs7-mime" in p7m_bytes
-True
+False
 
 >>> b"smime.p7m" in p7m_bytes
+False
+
+>>> b"AES-256-GCM" in p7m_bytes
 True
+
+
 
 Optional: Prüfen, ob der Content-Transfer-Encoding Header 
 vorhanden ist
 
 >>> b"base64" in p7m_bytes.lower()
+False
+
+>>> b"cipher" in p7m_bytes.lower()
 True
 
 
@@ -197,26 +205,12 @@ True
 ... ) #doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
 Traceback (most recent call last):
     ...
+ValueError: Container signature verification failed
+
+Traceback (most recent call last):
+    ...
 ValueError: Entschlüsselung fehlgeschlagen: 
     error parsing asn1 value: ParseError { kind: ShortData { needed: 5 } }
-
-Testing the Ephemeral Workaround
---------------------------------
-
-Directly testing the internal certificate creation for the decryption workaround:
-
->>> from ftwpki.baselibs.transport import create_ephemeral_cert
-
->>> from cryptography import x509
->>> from cryptography.x509.oid import NameOID
-
->>> ephemeral_cert = create_ephemeral_cert(ca_key.public_key(), ca_key) #doctest:+ELLIPSIS +NORMALIZE_WHITESPACE
-
->>> isinstance(ephemeral_cert, x509.Certificate)
-True
-
->>> ephemeral_cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value
-'FTW-PKI-Transport-Service'
 
 2. Testing the high-level decryption wrapper:
 (This ensures coverage for the lines 170-173)
@@ -231,13 +225,6 @@ True
 >>> transfer_file
 'testtransport.zip.enc'
 
->> p7m_bytes
-
->>> from ftwpki.baselibs.openssl_comp import openssl_decrypt_smime_file
-
->>> openssl_decrypt_smime_file(input_file = transfer_file, 
-...     key_file = ca_key_path.as_posix(), password=pw)
-True
 
 >>> print(type(ca_key))
 <class 'cryptography.hazmat.bindings._rust.openssl.rsa.RSAPrivateKey'>
@@ -245,7 +232,6 @@ True
 >>> print(dir(ca_key)) #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE 
 ['..., 'decrypt', 'key_size', 'private_bytes', 'private_numbers', 'public_key', 'sign']
 
->> ca_key.public_key()
 
 package_data wurde weiter oben im File bereits erstellt
 

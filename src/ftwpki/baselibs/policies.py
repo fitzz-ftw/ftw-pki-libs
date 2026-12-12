@@ -17,7 +17,6 @@ Main Features:
 """
 
 import ipaddress
-import sys
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
@@ -85,7 +84,7 @@ class BasePolicy(ABC):
 
         # 3. E-Mail-Adressen (S/MIME / User-Identifikation)
         for email in kwargs.get("email_addresses", []):
-            san_entries.append(x509.RFC822Name(email))
+            san_entries.append(x509.RFC822Name(email)) #<- Zeile 87
             # print(f"{__file__} L 88: emails found", file=sys.stderr)
 
         # 4. URIs (Service Mesh / SPIFFE / Web-Ressourcen)
@@ -139,7 +138,7 @@ class BasePolicy(ABC):
             elif isinstance(general_name, x509.IPAddress):
                 ip_addresses.append(str(general_name.value))
             elif isinstance(general_name, x509.RFC822Name):
-                email_addresses.append(general_name.value)
+                email_addresses.append(general_name.value) #<- Zeile 141
             elif isinstance(general_name, x509.UniformResourceIdentifier):
                 uris.append(general_name.value)
             elif isinstance(general_name, x509.RegisteredID):
@@ -155,7 +154,7 @@ class BasePolicy(ABC):
         if ip_addresses:
             result["ip_addresses"] = ip_addresses
         if email_addresses:
-            result["email_addresses"] = email_addresses
+            result["email_addresses"] = email_addresses #<- Zeile 157
         if uris:
             result["uris"] = uris
         if oids:

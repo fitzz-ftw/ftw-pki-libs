@@ -20,6 +20,7 @@ from cryptography.x509.extensions import ExtensionNotFound
 from cryptography.x509.oid import AuthorityInformationAccessOID as aia
 from cryptography.x509.oid import ExtendedKeyUsageOID as eku
 
+# from ftwpki.baselibs.core import get_subject_dict
 from ftwpki.baselibs.core import get_subject_dict
 from ftwpki.baselibs.zodb.certificates import (
     CertificateEntry,

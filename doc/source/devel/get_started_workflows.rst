@@ -242,6 +242,45 @@ ServerPolicy()
 
 >>> mistakes.mandantory_san = False
 
+>>> conf_file = env.copy2cwd("test_workflows/leaf_server_members_conf.toml",
+...     "leaf_server_members_conf.toml")
+
+
+>>> cmd_line="--conf-file leaf_server_members_conf.toml  "
+>>> cmd_line += " -k tim"
+>>> cmd_line += " -dns www.secure.example.org"
+>>> cmd_line += " www-admin@example.org"
+>>> sys_argv= shlex.split(cmd_line) 
+>>> webserver = CSRWorkflow()
+>>> webserver.policy = ServerPolicy()
+>>> webserver.configuration(sys_argv)
+
+>> getpass.getpass= StubPassword()
+
+>> webserver.create_password()
+Enter password: 
+Retype password:
+
+.. SECTION - Keypair Creation
+
+>>> webserver.key_pair_creation()
+
+.. !SECTION - Keypair Creation
+
+.. SECTION - Save Keys
+
+>>> webserver.save_keys()
+
+.. !SECTION - Save Keys
+.. SECTION - Save CSR
+
+>> webserver.save_csr()
+
+.. !SECTION - Save CSR
+
+>>> type(webserver._private_key)
+<class 'bytes'>
+
 .. SECTION - Teardown
 
 >>> env.clean_home()

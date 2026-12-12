@@ -21,8 +21,10 @@ from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding
 from cryptography.x509.base import Certificate
 
+# from ftwpki.baselibs.core import extract_certs_from_chain, load_certificate_from_pem
 from ftwpki.baselibs.core import extract_certs_from_chain, load_certificate_from_pem
 from ftwpki.baselibs.transport import (
+    RecipientPrivateKey,
     RSAPrivateKey,
     decrypt_transport_package,
     encrypt_bytedata,
@@ -42,7 +44,7 @@ class PKIPackage:
     def __init__(self) -> None:
         """Initialize a new instance of PKIPackage."""
         self._file_content: bytes = b""
-        self._private_key: RSAPrivateKey = cast(RSAPrivateKey, None)
+        self._private_key: RecipientPrivateKey = cast(RSAPrivateKey, None)
         self._encrypted: bool = False
         self._new_signed_certificate: bool = False
         self._file_path: Path | None = None
@@ -164,7 +166,7 @@ class PKIPackage:
         self._data["caroot.crt.pem"] = value
 
     @property
-    def private_key(self) -> RSAPrivateKey:
+    def private_key(self) -> RecipientPrivateKey:
         """
         Get the private key **(rw)**.
 
@@ -177,7 +179,7 @@ class PKIPackage:
         return self._private_key
 
     @private_key.setter
-    def private_key(self, value: RSAPrivateKey) -> None:
+    def private_key(self, value: RecipientPrivateKey) -> None:
         """
         Get the private key **(rw)**.
 
@@ -191,7 +193,7 @@ class PKIPackage:
     def private_key(self) -> None:
         """Deletes the assigned private key and resets the reference."""
         del self._private_key
-        self._private_key: RSAPrivateKey = cast(RSAPrivateKey, None)
+        self._private_key: RecipientPrivateKey = cast(RSAPrivateKey, None)
 
     @property
     def has_private_key(self) -> bool:
@@ -270,7 +272,8 @@ class PKIPackage:
         """
         self._file_path = Path(file_path)
         self._file_content: bytes = self._file_path.read_bytes()
-        self.decrypt() if b"smime.p7m" in self._file_content else ...
+        # self.decrypt() if b"smime.p7m" in self._file_content else ...
+        self.decrypt() if b"AES-256-GCM" in self._file_content else ...
         with zipfile.ZipFile(io.BytesIO(self._file_content)) as zf:
             for file_ in zf.namelist():
                 if file_ in self._data:
