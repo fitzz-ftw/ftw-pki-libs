@@ -13,7 +13,7 @@ Imports and fixtures
 >>> next_crl_at = revoked_at + timedelta(days=7)
 
 ``RevokedEntry`` serialization and validation
--------------------------------------------
+----------------------------------------------
 
 >>> revoked = RevokedEntry(
 ...     serial_number=1042,
@@ -41,7 +41,7 @@ Traceback (most recent call last):
 ValueError: revocation_date must not be None
 
 ``CrlEntry`` serialization and validation
----------------------------------------
+------------------------------------------
 
 >>> crl = CrlEntry(
 ...     crl_id="crl-2026-001",

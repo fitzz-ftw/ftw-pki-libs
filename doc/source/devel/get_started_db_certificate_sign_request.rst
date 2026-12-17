@@ -20,7 +20,7 @@ Imports and fixtures
 >>> san = SanEntries(dns_names=["client.example.org"])
 
 ``CsrEntry`` serialization and round-trip
----------------------------------------
+------------------------------------------
 
 >>> csr = CsrEntry(
 ...     csr_id="csr-001",

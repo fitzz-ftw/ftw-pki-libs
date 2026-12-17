@@ -17,11 +17,11 @@ from typing import cast
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
 
 # from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.types import CertificateIssuerPublicKeyTypes
 
+from ftwpki.baselibs.core import PKIPrivateKey
 from ftwpki.baselibs.policies import BasePolicy
 from ftwpki.baselibs.validate import validate_uri
 
@@ -35,7 +35,7 @@ class CertificateSigner:
     """
 
     # def __init__(self, ca_cert: x509.Certificate, ca_key: rsa.RSAPrivateKey):
-    def __init__(self, ca_cert: x509.Certificate, ca_key: ec.EllipticCurvePrivateKey):
+    def __init__(self, ca_cert: x509.Certificate, ca_key: PKIPrivateKey) -> None:
         """
         Initialize with CA certificate and private key. 
 

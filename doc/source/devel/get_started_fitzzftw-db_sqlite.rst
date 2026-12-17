@@ -65,7 +65,7 @@ Traceback (most recent call last):
 fitzzftw.rdbm_manager.db_sqlite.DatabaseFileError: ...
 
 Creating a database automatically via ``createDatabase``
--------------------------------------------------------
+---------------------------------------------------------
 
 If a subclass defines ``createDatabase`` and ``sqlstatementsdir`` is already
 set, assigning a missing ``dbfile`` invokes ``createDatabase()`` before
@@ -100,7 +100,7 @@ True
 'dict_factory'
 
 Using ``dbconnection`` and row factories
---------------------------------------
+-----------------------------------------
 
 Methods decorated with ``@db.dbconnection`` receive ``(self, con, *args, **kwarg)``
 and run inside a transaction:

@@ -230,14 +230,14 @@ IntermedPKIConfig(Path=.../ftwpki/pkiconfig.toml)
  'passphrases': '#config#.private', 
  'policies': '#zip#', 
  'ossl-db': 'db', 
- 'pki-zodb': 'pkidb', 
+ 'pki-localdb': 'pkidb', 
  'config_path': '#config#', 
  'data_path': '#data#'}
 
 >>> intermed2_conf.ossl_db_path.as_posix() # doctest: +ELLIPSIS
 '...testhome/testoutput/db'
 
->>> intermed2_conf.pki_zodb_path.as_posix() # doctest: +ELLIPSIS
+>>> intermed2_conf.pki_localdb_path.as_posix() # doctest: +ELLIPSIS
 '...testhome/testoutput/pkidb'
 
 >> env.clean_home()

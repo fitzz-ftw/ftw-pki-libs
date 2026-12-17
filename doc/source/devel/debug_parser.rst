@@ -94,7 +94,7 @@ False
 
 >> tf1.parse_args(sys_argv)
 Traceback (most recent call last):
-    ...
+...
 argparse.ArgumentError: the following arguments are required: --conf-file
 
 

@@ -35,7 +35,7 @@ True
 True
 
 ``DistinguishedName`` serialization and X.509 conversion
-------------------------------------------------------
+--------------------------------------------------------
 
 >>> dn = DistinguishedName(
 ...     country_name="DE",
@@ -80,7 +80,7 @@ Traceback (most recent call last):
 ValueError: x509.Name must contain both COUNTRY_NAME and COMMON_NAME.
 
 ``SanEntries`` serialization and X.509 extension parsing
--------------------------------------------------------
+---------------------------------------------------------
 
 >>> san = SanEntries(
 ...     dns_names=["example.org", "www.example.org"],
@@ -149,7 +149,7 @@ returns an empty ``SanEntries`` instance:
 True
 
 ``CertificateEntry`` serialization and error handling
----------------------------------------------------
+-------------------------------------------------------
 
 >>> entry = CertificateEntry(
 ...     serial_number="1001",

@@ -1,4 +1,5 @@
-
+Get started new parser
+=======================
 
 >>> import sys
 
@@ -84,7 +85,7 @@ key_name='')
    'dest': 'key_name'})]
 
 
-[(['enc_zipfile'], 
+.. [(['enc_zipfile'], 
   {'metavar': 'encrypted-zip-file', 
    'type': <class 'str'>,
    'nargs': '?',
@@ -150,21 +151,21 @@ PKIBaseParser(prog=...,
 
 >>> tp.print_help(file=sys.stderr) #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE 
 
-usage: ... [-h] --key-name KEY_NAME [--policies-dir POLICIES] -p POLICY
+.. usage: ... [-h] --key-name KEY_NAME [--policies-dir POLICIES] -p POLICY
                         encrypted-zip-file
-<BLANKLINE>
-positional arguments:
-    encrypted-zip-file    Path to the encrypted ZIP archive containing the certificate(s).
-<BLANKLINE>
-options:
-    -h, --help            show this help message and exit
-    --key-name KEY_NAME, -k KEY_NAME
-                        Identifier for the private key. Used to resolve the corresponding
-                        key file (e.g., <name>.key.pem).
-    --policies-dir POLICIES
-                        Directory containing the policy configuration files to be applied.
-    -p POLICY, --policy POLICY
-                        The name of the policy to be used for this import operation.
+  <BLANKLINE>
+  positional arguments:
+      encrypted-zip-file    Path to the encrypted ZIP archive containing the certificate(s).
+  <BLANKLINE>
+  options:
+      -h, --help            show this help message and exit
+      --key-name KEY_NAME, -k KEY_NAME
+                          Identifier for the private key. Used to resolve the corresponding
+                          key file (e.g., <name>.key.pem).
+      --policies-dir POLICIES
+                          Directory containing the policy configuration files to be applied.
+      -p POLICY, --policy POLICY
+                          The name of the policy to be used for this import operation.
 
 >>> sys_argv=["-k", "testkey","-p","server", "testfile.spki"]
 

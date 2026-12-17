@@ -201,22 +201,22 @@ class SanEntries:
 
     dns_names: Optional[list] = field(default_factory=list)
     """
-    Observable list of DNS names in the subject alternative name extension.
+    List of DNS names in the subject alternative name extension.
     """
 
     ip_addresses: Optional[list] = field(default_factory=list)
     """
-    Observable list of IP addresses in the subject alternative name extension.
+    List of IP addresses in the subject alternative name extension.
     """
 
     emails: Optional[list] = field(default_factory=list)
     """
-    Observable list of email addresses in the subject alternative name extension.
+    List of email addresses in the subject alternative name extension.
     """
 
     uris: Optional[list] = field(default_factory=list)
     """
-    Observable list of URIs in the subject alternative name extension.
+    List of URIs in the subject alternative name extension.
     """
 
     def to_dict(self) -> dict[str, list[str]]:
@@ -343,11 +343,11 @@ class CertificateEntry:
 
     ocsp_uris: list = field(default_factory=list)
     """
-    Observable list of OCSP responder URIs.
+    List of OCSP responder URIs.
     """
     crl_uris: list = field(default_factory=list)
     """
-    Observable list of CRL distribution point URIs.
+    List of CRL distribution point URIs.
     """
 
     path_length: Optional[int] = None

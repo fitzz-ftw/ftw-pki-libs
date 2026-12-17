@@ -374,13 +374,13 @@ class RootSignerPKIConfig(BasePKIConfig):
         return self._paths["ossl-db"]
 
     @property
-    def pki_zodb_path(self) -> Path:
+    def pki_localdb_path(self) -> Path:
         """
         The directory path of the PKI ZODB database **(ro)**.
 
         :returns: The path object pointing to the PKI ZODB database.
         """
-        return self._paths["pki-zodb"]
+        return self._paths["pki-localdb"]
 
     @property
     def policy_files(self):

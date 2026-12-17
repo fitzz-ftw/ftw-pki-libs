@@ -12,10 +12,10 @@ COVER_PROG = interrogate
 COVER_PROG_ARGS = -c $(WORKSPACEDIR)/pyproject.toml \
 			--generate-badge $(WORKSPACEDIR) \
 			--exclude $(WORKSPACEDIR)/**/_version.py \
-			--exclude $(WORKSPACEDIR)/**/zodb/*.py \
-			--exclude $(WORKSPACEDIR)/**/certificates_templ.py \
 			--exclude $(WORKSPACEDIR)/**/test-*.py
 			
+
+BADGE_FILE = interrogate_badge.svg
 
 # Color codes for terminal feedback
 GREEN           = \033[0;32m
@@ -45,16 +45,13 @@ check-sphinx:
 
 # --- Original Workflows ---
 
-coverage: clean check-sphinx
-	@printf "$(GREEN)%s$(NC)\n" "--- Running Coverage ---"
-	-@$(COVER_PROG) $(COVER_PROG_ARGS) $(WORKSPACEDIR)/src
-
 
 # Your 'html' target: always cleans and runs coverage first
 html: clean check-sphinx
 	@printf "$(GREEN)%s$(NC)\n" "--- Running Coverage ---"
 # 	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 	-@$(COVER_PROG) $(COVER_PROG_ARGS) $(WORKSPACEDIR)/src
+	-@ cp -f $(WORKSPACEDIR)/$(BADGE_FILE) $(WORKSPACEDIR)/doc/source/$(BADGE_FILE)
 	@printf "$(GREEN)%s$(NC)\n" "--- Building HTML (dirhtml) ---"
 	@$(SPHINXBUILD) -M dirhtml "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
@@ -66,6 +63,7 @@ json: check-sphinx
 
 
 coverage: check-sphinx
+	@printf "$(GREEN)%s$(NC)\n" "--- Running Coverage ---"
 # 	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 	@$(COVER_PROG) $(COVER_PROG_ARGS) --omit-covered-files -vv $(WORKSPACEDIR)/src
 

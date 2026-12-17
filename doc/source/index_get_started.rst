@@ -29,6 +29,14 @@ supported Python versions (3.11 - 3.15).
    devel/get_started_configuration
    devel/get_started_package
    devel/get_started_workflows
-
-   
+   devel/get_started_cert_data
+   devel/get_started_db_certificate_sign_request
+   devel/get_started_db_certificates
+   devel/get_started_en_de_cryption
+   devel/get_started_fitzzftw-db_sqlite
+   devel/get_started_localdb
+   devel/get_started_new_parser
+   devel/get_started_revoke_crl
+   devel/get_started_transport_ec
+   devel/get_started_transport_mix
 

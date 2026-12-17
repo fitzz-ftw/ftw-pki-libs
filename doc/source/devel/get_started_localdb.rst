@@ -4,7 +4,7 @@ Getting Started: ``ftwpki.baselibs.sqlitedb.localdb``
 .. currentmodule:: ftwpki.baselibs.sqlitedb.localdb
 
 Set up test environment and load certificates
--------------------------------------------
+----------------------------------------------
 
 First, create a temporary home directory for the test and copy the sample
 certificates and SQL template files into the test working directory[cite: 9].

@@ -132,8 +132,6 @@ testpaths = [
 branch = true
 omit = [
   "**/_version.py",
-  "**/zodb/**",
-  "src/ftwpki/baselibs/db/item.py"
 ]
 
 source = ["ftwpki.baselibs", "fitzzftw.rdbm_manager.db_sqlite"]

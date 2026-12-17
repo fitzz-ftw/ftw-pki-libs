@@ -13,7 +13,7 @@ doc/build_old_theme
 .coverage
 doc/source/_static/cover.svg
 doc/builxml
-interrogate_badge.svg
+doc/source/interrogate_badge.svg
 
 #local copies
 * copy.css

@@ -205,10 +205,6 @@ Traceback (most recent call last):
 ValueError: Container signature verification failed
 
 
-Traceback (most recent call last):
-    ...
-ValueError: Entschlüsselung fehlgeschlagen:
-
 
 2. Testing the high-level decryption wrapper:
 (This ensures coverage for the lines 170-173)

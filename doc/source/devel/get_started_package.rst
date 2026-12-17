@@ -209,9 +209,10 @@ Traceback (most recent call last):
     ...
 TypeError: RSA-OAEP container requires an RSAPrivateKey
 
-Traceback (most recent call last):
-    ...
-AttributeError: 'NoneType' object has no attribute 'public_key'
+
+.. Traceback (most recent call last):
+        ...
+    AttributeError: 'NoneType' object has no attribute 'public_key'
 
 >>> recip_pack.private_key = recip_key
 
@@ -261,3 +262,4 @@ True
 >>> env.teardown()
 
 ..!SECTION - Teardown Environment
+
