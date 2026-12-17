@@ -34,7 +34,12 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
   "Operating System :: OS Independent",
 ]
-dependencies = ["platformdirs", "cryptography", "ftw-securify"]
+dependencies = [
+  "platformdirs", 
+  "cryptography", 
+  "ftw-securify",
+  # Temporarly for 'couchdb_client/attachment.py'
+  "pillow"]
 description = "Core libraries and shared utilities for the ftw-pki ecosystem"
 dynamic = ["version"]
 name = "ftw-pki-libs"
@@ -127,9 +132,11 @@ testpaths = [
 branch = true
 omit = [
   "**/_version.py",
+  "**/zodb/**",
+  "src/ftwpki/baselibs/db/item.py"
 ]
 
-source = ["ftwpki.baselibs"]
+source = ["ftwpki.baselibs", "fitzzftw.rdbm_manager.db_sqlite"]
 
 [tool.coverage.report]
 exclude_also = [

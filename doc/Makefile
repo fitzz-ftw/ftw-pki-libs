@@ -11,7 +11,10 @@ WORKSPACEDIR = ..
 COVER_PROG = interrogate
 COVER_PROG_ARGS = -c $(WORKSPACEDIR)/pyproject.toml \
 			--generate-badge $(WORKSPACEDIR) \
-			--exclude $(WORKSPACEDIR)/**/_version.py 
+			--exclude $(WORKSPACEDIR)/**/_version.py \
+			--exclude $(WORKSPACEDIR)/**/zodb/*.py \
+			--exclude $(WORKSPACEDIR)/**/certificates_templ.py \
+			--exclude $(WORKSPACEDIR)/**/test-*.py
 			
 
 # Color codes for terminal feedback
@@ -41,6 +44,11 @@ check-sphinx:
 	@command -v $(SPHINXBUILD) >/dev/null 2>&1 || { echo >&2 "Error: $(SPHINXBUILD) not found."; exit 1; }
 
 # --- Original Workflows ---
+
+coverage: clean check-sphinx
+	@printf "$(GREEN)%s$(NC)\n" "--- Running Coverage ---"
+	-@$(COVER_PROG) $(COVER_PROG_ARGS) $(WORKSPACEDIR)/src
+
 
 # Your 'html' target: always cleans and runs coverage first
 html: clean check-sphinx

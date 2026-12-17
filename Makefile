@@ -171,6 +171,9 @@ clean:
 html:
 	$(MAKE) -C doc html
 
+html-coverage:
+	$(MAKE) -C doc coverage
+
 tox:
 	@printf "%s\n" "--- Starting Tests ---"
 	tox

@@ -47,7 +47,7 @@ def _unsupported_private_keys():
 def test_load_private_keys_wrong_types_raises_value_error(bad_pem):
     with pytest.raises(
         ValueError, 
-        match="The provided key is not an RSA or ElipticCurve private key."
+        match="The provided key is not an RSA or EllipticCurve private key."
     ):
         load_private_key_from_pem(bad_pem, passphrase="")
 
