@@ -124,7 +124,7 @@ class CsrEntry:
             "auto_renew": self.auto_renew,
             "renew_before_days": self.renew_before_days,
             "renewal_count": self.renewal_count,
-            "updated_at": _dt_to_iso(self.updated_at),
+            "updated_at": _dt_to_iso(self.updated_at) if self.updated_at else None,
         }
 
     @classmethod
@@ -142,7 +142,7 @@ class CsrEntry:
                 are missing.
         :returns: Reconstructed ``CsrEntry`` instance.
         """
-        created_at = _dt_from_iso(data["created_at"])
+        created_at = _dt_from_iso(data["created_at"]) if data.get("created_at") else None
         if created_at is None:
             raise ValueError("created_at must not be None")
 
@@ -163,7 +163,7 @@ class CsrEntry:
             auto_renew=bool(data.get("auto_renew", False)),
             renew_before_days=data.get("renew_before_days"),
             renewal_count=int(data.get("renewal_count", 0)),
-            updated_at=_dt_from_iso(data.get("updated_at")),
+            updated_at=_dt_from_iso(data["updated_at"]) if data.get("updated_at") else None,
         )
 
     def to_json(self, **kwargs: Any) -> str:

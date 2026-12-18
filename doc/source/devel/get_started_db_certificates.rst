@@ -26,11 +26,17 @@ Imports and test fixtures
 Date-time ISO helpers
 ---------------------
 
->>> _dt_to_iso(None) is None
-True
+>>> _dt_to_iso(None)
+Traceback (most recent call last):
+...
+TypeError: Argument must be a datetime, got <class 'NoneType'>.
+
 >>> iso_str = _dt_to_iso(now)
->>> _dt_from_iso(None) is None
-True
+>>> _dt_from_iso(None)
+Traceback (most recent call last):
+...
+TypeError: fromisoformat: argument must be str
+
 >>> _dt_from_iso(iso_str) == now
 True
 
@@ -154,7 +160,7 @@ True
 >>> entry = CertificateEntry(
 ...     serial_number="1001",
 ...     cert_type="server",
-...     status="valid",
+...     status="V",
 ...     not_before=now,
 ...     not_after=later,
 ...     subject=dn,
@@ -224,7 +230,7 @@ Optional ``subject`` and ``san`` can also be ``None`` in serialized data:
 >>> minimal_entry = CertificateEntry(
 ...     serial_number="1002",
 ...     cert_type="client",
-...     status="revoked",
+...     status="r",
 ...     not_before=now,
 ...     not_after=later,
 ...     revocation_date=now,
@@ -259,7 +265,7 @@ preserves the revision on the ``CertificateEntry`` instance and keeps it in
 >>> entry_from_couchdb = {
 ...     "serial_number":"1004",
 ...     "cert_type":"server",
-...     "status":"valid",
+...     "status":"v",
 ...     "not_before":_dt_to_iso(now),
 ...     "not_after":_dt_to_iso(later),
 ...     "_rev":"1-abcdef123456",
@@ -279,3 +285,30 @@ Building a ``CertificateEntry`` from a certificate without a
 >>> entry_from_x509 = CertificateEntry.from_x509(cert_no_san)
 >>> entry_from_x509.path_length is None
 True
+
+Certificate Status Validation
+==============================
+
+``CertificateEntry.validate_status_entry`` validates the stored status code before
+falling back to a date-based expiration check against ``not_after``.
+
+>>> CertificateEntry.validate_status_entry("V", "2047-12-31T23:59:59+00:00")
+'V'
+
+>>> CertificateEntry.validate_status_entry("r", "2047-12-31")
+'R'
+
+>>> CertificateEntry.validate_status_entry("", "2020-01-01T00:00:00+00:00")
+'E'
+
+>>> CertificateEntry.validate_status_entry(1, "2047-12-31")  # doctest: +ELLIPSIS
+Traceback (most recent call last):
+    ...
+TypeError: Expected str, got int.
+
+>>> CertificateEntry.validate_status_entry("Va", "2047-12-31")  # doctest: +ELLIPSIS
+Traceback (most recent call last):
+    ...
+ValueError: Wrong value for status='Va'.
+
+

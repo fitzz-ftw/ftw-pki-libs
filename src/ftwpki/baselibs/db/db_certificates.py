@@ -19,27 +19,34 @@ from typing import Any, Optional, Self
 
 from cryptography import x509
 
+from ftwpki.baselibs.db.types_protocols import (
+    CERT_STATUS_EXPIRED,
+    CERT_STATUS_VALID,
+    VALID_CERT_STATUSES,
+)
 
-def _dt_to_iso(value: Optional[datetime]) -> Optional[str]:
+
+def _dt_to_iso(value: datetime) -> str:
     """
-    Convert a datetime value to an ISO 8601 string.
+    Convert a ``datetime.datetime`` value to an ISO 8601 string.
 
     :param value: Datetime value to convert.
-    :returns: ISO 8601 string or None if value is None.
+    :raises TypeError: If ``value`` is not a ``datetime.datetime`` instance.
+    :returns: ISO 8601 formatted string.
     """
-    if value is None:
-        return None
+    if not isinstance(value, datetime):
+        raise TypeError(f"Argument must be a datetime, got {type(value)}.")
     return value.isoformat()
 
-def _dt_from_iso(value: Optional[str]) -> Optional[datetime]:
+def _dt_from_iso(value: str) -> datetime:
     """
-    Parse an ISO 8601 string into a datetime value.
+    Parse an ISO 8601 string into a ``datetime.datetime`` value.
 
     :param value: ISO 8601 string to parse.
-    :returns: Datetime value or None if value is None.
+    :raises TypeError: If ``value`` is not a string.
+    :raises ValueError: If ``value`` is not a valid ISO 8601 string.
+    :returns: Parsed ``datetime.datetime`` value.
     """
-    if value is None:
-        return None
     return datetime.fromisoformat(value)
 
 
@@ -371,12 +378,12 @@ class CertificateEntry:
 
         """
         if not self._id and (self.issuer and self.serial_number):
-            self. _id = self._create_id(str(self.serial_number), str(self.issuer.as_hash20()))
+            self. _id = self.create_id(str(self.serial_number), str(self.issuer.as_hash20()))
         if self.san is None:
             self.san = SanEntries()
 
     @staticmethod
-    def _create_id(serial_number:str, issuer_hash:str)->str:
+    def create_id(serial_number:str, issuer_hash:str)->str:
         """
         Build a document ID from serial number, issuer hash, and current UTC timestamp.
 
@@ -393,6 +400,28 @@ class CertificateEntry:
         )
         return id
 
+    @staticmethod
+    def validate_status_entry(status: str, not_after: str) -> str:
+        """
+        Validate a certificate status code, falling back to expired by date.
+
+        :param status: Status code string to validate.
+        :param not_after: ISO-8601 UTC date or timestamp string for expiry.
+        :raises TypeError: If ``status`` is not a string.
+        :raises ValueError: If ``status`` is invalid and not expired, or if
+            ``not_after`` cannot be parsed.
+        :returns: Normalized status code or the expired status code.
+        """
+        if not isinstance(status, str):
+            raise TypeError(f"Expected str, got {type(status).__name__}.")
+        normalized = status.upper()
+        if len(normalized) == 1 and normalized in VALID_CERT_STATUSES:
+            return normalized
+        expiry_date = datetime.fromisoformat(not_after).date()
+        if datetime.now(timezone.utc).date() > expiry_date:
+            return CERT_STATUS_EXPIRED
+        raise ValueError(f"Wrong value for {status=}.")
+
     def to_dict(self) -> dict[str, Any]:
         """
         Convert the certificate entry into a dictionary.
@@ -400,7 +429,7 @@ class CertificateEntry:
         :returns: Dictionary representation with _id and optional _rev.
         """
         if not self._id:
-            self._id = self._create_id(
+            self._id = self.create_id(
                 str(self.serial_number), str(self.issuer.as_hash20() 
                                              if self.issuer is not None else "")
             )
@@ -408,7 +437,7 @@ class CertificateEntry:
             "_id": self._id,
             "serial_number": str(self.serial_number),
             "cert_type": self.cert_type,
-            "status": self.status,
+            "status": self.validate_status_entry(self.status, _dt_to_iso(self.not_after)),
             "not_before": _dt_to_iso(self.not_before),
             "not_after": _dt_to_iso(self.not_after),
             "subject": self.subject.to_dict() if self.subject is not None else None,
@@ -417,7 +446,7 @@ class CertificateEntry:
             "ocsp_uris": list(self.ocsp_uris),
             "crl_uris": list(self.crl_uris),
             "path_length": self.path_length,
-            "revocation_date": _dt_to_iso(self.revocation_date),
+            "revocation_date": _dt_to_iso(self.revocation_date) if self.revocation_date else None,
             "revocation_reason": self.revocation_reason,
         }
         if self._rev:
@@ -433,8 +462,8 @@ class CertificateEntry:
         :raises ValueError: If not_before or not_after resolves to None.
         :returns: New CertificateEntry instance.
         """
-        not_before = _dt_from_iso(data["not_before"])
-        not_after = _dt_from_iso(data["not_after"])
+        not_before = _dt_from_iso(data["not_before"]) if data["not_before"] else None
+        not_after = _dt_from_iso(data["not_after"]) if data["not_after"] else None
         if not_before is None or not_after is None:
             raise ValueError("not_before and not_after must not be None")
 
@@ -448,14 +477,16 @@ class CertificateEntry:
         issuer = DistinguishedName.from_dict(issuer_data) if issuer_data is not None else None
         id = data.get("_id")
         if not id and issuer:
-            id = cls._create_id(str(data["serial_number"]), str(issuer.as_hash20() 
-                                                                if issuer is not None else ""))
+            id = cls.create_id(str(data["serial_number"]), str(issuer.as_hash20() 
+                                                               if issuer is not None else ""))
+        state = (cls.validate_status_entry(data["status"], data["not_after"]) 
+                 if "status" in data else CERT_STATUS_VALID)
         return cls(
             _id = id,
             _rev = rev if rev else None,
             serial_number=str(data["serial_number"]),
             cert_type=data["cert_type"],
-            status=data["status"],
+            status= state,
             not_before=not_before,
             not_after=not_after,
             subject=subject,
@@ -464,7 +495,9 @@ class CertificateEntry:
             ocsp_uris=list(data.get("ocsp_uris") or []),
             crl_uris=list(data.get("crl_uris") or []),
             path_length=data.get("path_length"),
-            revocation_date=_dt_from_iso(data.get("revocation_date")),
+            revocation_date=(_dt_from_iso(data["revocation_date"]) 
+                             if "revocation_date" in data and data["revocation_date"] is not None 
+                             else None),
             revocation_reason=data.get("revocation_reason"),
         )
 
@@ -512,7 +545,7 @@ class CertificateEntry:
         data: dict[str, Any] = {
             "serial_number": str(certificate.serial_number),
             "cert_type": "",
-            "status": "valid",
+            "status": CERT_STATUS_VALID,
             "not_before": _dt_to_iso(not_before),
             "not_after": _dt_to_iso(not_after),
             "subject": DistinguishedName.from_x509(certificate.subject).to_dict(),

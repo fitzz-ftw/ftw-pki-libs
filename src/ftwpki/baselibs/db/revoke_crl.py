@@ -43,7 +43,8 @@ class RevokedEntry:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Self:
         """Create a RevokedEntry instance from a dictionary."""
-        revocation_date = _dt_from_iso(data["revocation_date"])
+        revocation_date = (_dt_from_iso(data["revocation_date"]) 
+                           if data.get("revocation_date") else None)
         if revocation_date is None:
             raise ValueError("revocation_date must not be None")
 
@@ -96,8 +97,8 @@ class CrlEntry:
             "crl_id": self.crl_id,
             "ca": str(self.ca),
             "crl_number": int(self.crl_number),
-            "this_update": _dt_to_iso(self.this_update),
-            "next_update": _dt_to_iso(self.next_update),
+            "this_update": _dt_to_iso(self.this_update) if self.this_update else None,
+            "next_update": _dt_to_iso(self.next_update) if self.next_update else None,
             "crl_pem": self.crl_pem,
             "crl_der_b64": self.crl_der_b64,
             "revoked_entries": [entry.to_dict() for entry in self.revoked_entries],
@@ -106,7 +107,7 @@ class CrlEntry:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Self:
         """Create a CrlEntry instance from a dictionary."""
-        this_update = _dt_from_iso(data["this_update"])
+        this_update = _dt_from_iso(data["this_update"]) if data.get("this_update") else None
         if this_update is None:
             raise ValueError("this_update must not be None")
 
@@ -117,7 +118,7 @@ class CrlEntry:
             ca=str(data["ca"]),
             crl_number=int(data["crl_number"]),
             this_update=this_update,
-            next_update=_dt_from_iso(data.get("next_update")),
+            next_update=_dt_from_iso(data["next_update"]) if data.get("next_update") else None,
             crl_pem=data.get("crl_pem"),
             crl_der_b64=data.get("crl_der_b64"),
             revoked_entries=[RevokedEntry.from_dict(item) for item in raw_entries],
