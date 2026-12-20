@@ -12,61 +12,93 @@ Modul localdb documentation
 
 import json
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
 from sqlite3 import Connection, IntegrityError
+from typing import Protocol, cast
 
 from fitzzftw.couchdb_client.types_protocols import RequestOptions
-from fitzzftw.rdbm_manager.db_sqlite import Database
+from fitzzftw.rdbm_manager.db_sqlite import Database, DatabaseProtocol
 
-localDB = Database()
 
-def create_database(db_filename:str|Path) -> None:
+class LocalDBProtocol(DatabaseProtocol, Protocol):
+    """
+    Protocol for the local SQLite database instance with certificate index helpers.
+    """    
+    def add_document(self, request_option: RequestOptions) -> tuple[bool, str]:
+        """
+        Insert a new document with an explicit ``_id`` into the SQLite database.
+
+        Reads the insert SQL statement from ``insert-cert-index.sql``, validates
+        that ``request_option["payload"]`` is a non-empty mapping containing an
+        ``_id`` field, serializes the payload to JSON, and executes the statement
+        using the provided connection.
+
+        :param con: Open SQLite database connection managed by ``localDB.dbconnection``.
+        :param request_option: Request dictionary containing the ``payload`` to insert.
+        :returns: Tuple ``(has_error, message)`` where ``has_error`` is ``False``
+            when the document was inserted and ``True`` with an error description
+            otherwise.
+        """
+        ...
+    create_database:Callable
+
+
+def create_database(self, db_filename:str|Path) -> None:
     """
     Create a SQLite database and run the index table SQL script.
 
     :param db_filename: Path to the SQLite database file.
     """
-    sql = localDB.sql_from_file("create-index-table.sql")
+    sql = self.sql_from_file("create-index-table.sql")
     con = sqlite3.connect(db_filename)                  
     con.execute(sql)                                    
     
-
-@localDB.dbconnection
-def add_document(self, con:Connection, request_option: RequestOptions)->tuple[bool, str]:
+def local_db_factory()  -> LocalDBProtocol:
     """
-    Insert a new document with an explicit ``_id`` into the SQLite database.
+    Create and configure a ``Database`` instance with ``add_document``.
 
-    Reads the insert SQL statement from ``insert-cert-index.sql``, validates
-    that ``request_option["payload"]`` is a non-empty mapping containing an
-    ``_id`` field, serializes the payload to JSON, and executes the statement
-    using the provided connection.
+    :returns: Configured database instance typed as ``LocalDBProtocol``.
+    """
+    localDB = Database()
 
-    :param con: Open SQLite database connection managed by ``localDB.dbconnection``.
-    :param request_option: Request dictionary containing the ``payload`` to insert.
-    :returns: Tuple ``(has_error, message)`` where ``has_error`` is ``False``
-        when the document was inserted and ``True`` with an error description
-        otherwise.
-    """    
-    sql =self.sql_from_file("insert-cert-index.sql")
-    payload = request_option.get("payload")
-    if not payload or isinstance(payload, list):
-        return (True, "No payload or payload is list.")
-    id = payload.get("_id")
-    if not id:
-        return (True, "No '_id' in payload.")
-    payload_json = json.dumps(payload, ensure_ascii=False)
-    try:
-        cur = con.execute(sql, {"id": id,"payload_json":payload_json})
-        row = cur.fetchone()
-        if bool(row and row.get("_id") == id):
-            return (False, "Document added.")
-        return (True, f"Document {id} not added.") # Zeile 58
+    @localDB.dbconnection
+    def add_document(self, con:Connection, request_option: RequestOptions)->tuple[bool, str]:
+        """
+        Insert a new document with an explicit ``_id`` into the SQLite database.
 
-    except IntegrityError as exc:
-        # Inspect the exact SQLite error message or code if needed.
-        return (True, f"Failed to add document '{id}': {exc}")
+        Reads the insert SQL statement from ``insert-cert-index.sql``, validates
+        that ``request_option["payload"]`` is a non-empty mapping containing an
+        ``_id`` field, serializes the payload to JSON, and executes the statement
+        using the provided connection.
 
+        :param con: Open SQLite database connection managed by ``localDB.dbconnection``.
+        :param request_option: Request dictionary containing the ``payload`` to insert.
+        :returns: Tuple ``(has_error, message)`` where ``has_error`` is ``False``
+            when the document was inserted and ``True`` with an error description
+            otherwise.
+        """    
+        sql =self.sql_from_file("insert-cert-index.sql")
+        payload = request_option.get("payload")
+        if not payload or isinstance(payload, list):
+            return (True, "No payload or payload is list.")
+        id = payload.get("_id")
+        if not id:
+            return (True, "No '_id' in payload.")
+        payload_json = json.dumps(payload, ensure_ascii=False)
+        try:
+            cur = con.execute(sql, {"id": id,"payload_json":payload_json})
+            row = cur.fetchone()
+            if bool(row and row.get("_id") == id):
+                return (False, "Document added.")
+            return (True, f"Document {id} not added.") # Zeile 58
 
+        except IntegrityError as exc:
+            # Inspect the exact SQLite error message or code if needed.
+            return (True, f"Failed to add document '{id}': {exc}")
+    return cast(LocalDBProtocol,localDB)
+
+localDB = local_db_factory()
 
 
 if __name__ == "__main__": # pragma: no cover

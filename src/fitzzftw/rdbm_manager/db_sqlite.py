@@ -19,7 +19,7 @@ from functools import wraps
 from pathlib import Path
 from sqlite3 import Cursor, Row, connect
 from types import MethodType
-from typing import Any
+from typing import Any, Protocol
 
 # SECTION - Datenbank-Ausnahmen
 
@@ -45,6 +45,33 @@ class DatabaseDirError(NotADirectoryError):
 
 #!SECTION - Datenbank-Ausnahmen
 
+# CLASS - DatabaseProtocol
+class DatabaseProtocol(Protocol):
+    """
+    Protocol for SQLite database objects.
+    """
+    dbfile:None | Path
+    """
+    Configured SQLite database file path **(rw)**.
+    """
+
+    db_rowfactory: tuple[str, Callable[..., Any] | Callable[..., Any]]|Callable[..., Any]
+    """
+    Active row factory name and callable **(ro)**.
+    """
+
+    sqlstatementsdir: None | Path
+    """
+    Directory containing SQL statement files **(rw)**.
+    """
+
+    sqltemplates_extensions:str
+    """
+    File extension used for SQL template files **(rw)**.
+    """
+    createDatabase:Callable
+
+# !CLASS - DatabaseProtocol
 
 #CLASS - Datenbank-Klasse
 class Database(object):
@@ -85,7 +112,7 @@ class Database(object):
         else:
             self._sqltemplatedir = None
         self.db_rowfactory = "dict_factory"
-        self.sqltemplates_extentions = ".sql"
+        self.sqltemplates_extensions = ".sql"
         if (dbfile is not None):
             self.dbfile = Path(dbfile)
         else:
@@ -124,7 +151,7 @@ class Database(object):
                         "Directory for SQL-statements must be set before database file."
                     )
                 self._db_file = filepath
-                self.createDatabase(self._db_file)  # type: ignore
+                self.createDatabase(self, self._db_file)  # type: ignore
             else:
                 raise DatabaseFileError(f"No {filepath} found on {filepath.parent.absolute()}")
         self._db_file = filepath
@@ -133,12 +160,9 @@ class Database(object):
 
     # GET/SET - dbRowFactory
     @property
-    def db_rowfactory(self):
+    def db_rowfactory(self) -> tuple[str, Callable[..., Any] | Callable[..., Any]]:
         """
         Return the active row factory name and callable **(ro)**.
-
-        .. note::
-            No return type annotation is present on ``db_rowfactory`` in the signature.
 
         :returns: Tuple of ``(factory_name, factory_callable)``.
         """
@@ -206,7 +230,7 @@ class Database(object):
 
     # GET/SET - sqltemplatesExtention
     @property
-    def sqltemplates_extentions(self) -> str:
+    def sqltemplates_extensions(self) -> str:
         """
         Return the file extension used for SQL template files **(rw)**.
 
@@ -214,8 +238,8 @@ class Database(object):
         """
         return self._sqltem_ext
 
-    @sqltemplates_extentions.setter
-    def sqltemplates_extentions(self, value: str) -> None:
+    @sqltemplates_extensions.setter
+    def sqltemplates_extensions(self, value: str) -> None:
         """
         Set the SQL template file extension, normalizing a missing leading dot **(rw)**.
 
@@ -270,7 +294,7 @@ class Database(object):
         """
         Read an SQL statement template from ``sqlstatementsdir``.
 
-        Appends ``self.sqltemplates_extentions`` automatically if ``sqlfilename``
+        Appends ``self.sqltemplates_extensions`` automatically if ``sqlfilename``
         has no file suffix.
 
         :param sqlfilename: File name or relative path of the SQL template.
@@ -280,7 +304,7 @@ class Database(object):
         """
         sqlfilename = Path(sqlfilename)
         if not sqlfilename.suffix:
-            sqlfilename = sqlfilename.with_suffix(self.sqltemplates_extentions)
+            sqlfilename = sqlfilename.with_suffix(self.sqltemplates_extensions)
         assert isinstance(self.sqlstatementsdir, Path) 
         return (self.sqlstatementsdir / sqlfilename).read_text()
 

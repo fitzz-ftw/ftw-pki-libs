@@ -7,7 +7,7 @@ Set up test environment and load certificates
 ----------------------------------------------
 
 First, create a temporary home directory for the test and copy the sample
-certificates and SQL template files into the test working directory[cite: 9].
+certificates and SQL template files into the test working directory.
 
 >>> from fitzzftw.devtools.testinfra import TestHomeEnvironment
 >>> from pathlib import Path
@@ -53,7 +53,7 @@ Configure ``localDB`` and create the database
 Configure ``localDB`` with the SQL template folder and the ``create_database``
 hook, then set ``dbfile`` to create the SQLite database file[cite: 8, 9].
 
->>> from ftwpki.baselibs.sqlitedb.localdb import add_document, localDB, create_database
+>>> from ftwpki.baselibs.sqlitedb.localdb import  localDB, create_database
 
 >>> app_db = localDB
 
@@ -66,7 +66,7 @@ Add documents and test validation and error cases
 -------------------------------------------------
 
 Invalid requests, such as an empty request, a list payload, or a payload
-without an ``_id``, return ``True`` with an error message[cite: 8].
+without an ``_id``, return ``True`` with an error message.
 
 >>> app_db.add_document({})
 (True, 'No payload or payload is list.')
@@ -79,8 +79,8 @@ without an ``_id``, return ``True`` with an error message[cite: 8].
 >>> app_db.add_document({"payload": infra_without_id})
 (True, "No '_id' in payload.")
 
-A valid payload inserts the document and returns ``(False, 'Document added.')``[cite: 8].
-Adding the same ``_id`` again fails with an ``IntegrityError`` message[cite: 8].
+A valid payload inserts the document and returns ``(False, 'Document added.')``.
+Adding the same ``_id`` again fails with an ``IntegrityError`` message.
 
 >>> app_db.add_document({"payload": ca_dict})
 (False, 'Document added.')
@@ -95,7 +95,7 @@ True
 (False, 'Document added.')
 
 If ``fetchone()`` returns no matching ``_id``, ``add_document`` reports that
-the document was not added[cite: 8].
+the document was not added.
 
 >>> import sqlite3
 
@@ -147,7 +147,7 @@ True
 Clean up the test environment
 -----------------------------
 
-Remove the temporary files and tear down the test home environment[cite: 9].
+Remove the temporary files and tear down the test home environment.
 
 >>> env.clean_home()
 >>> env.teardown()

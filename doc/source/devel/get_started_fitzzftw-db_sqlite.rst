@@ -46,10 +46,10 @@ Configuring a valid directory and reading SQL templates (with and without
 explicit extension):
 
 >>> db.sqlstatementsdir = sql_dir
->>> db.sqltemplates_extentions
+>>> db.sqltemplates_extensions
 '.sql'
->>> db.sqltemplates_extentions = "sql"
->>> db.sqltemplates_extentions
+>>> db.sqltemplates_extensions = "sql"
+>>> db.sqltemplates_extensions
 '.sql'
 >>> db.sql_from_file("select_all")
 'SELECT id, name FROM users ORDER BY id;'
@@ -72,7 +72,7 @@ set, assigning a missing ``dbfile`` invokes ``createDatabase()`` before
 assigning ``self._db_file``:
 
 >>> class InitializedDatabase(Database):
-...     def createDatabase(self, dbfile) -> None:
+...     def createDatabase(self, hdl, dbfile) -> None:
 ...         assert self.dbfile is not None
 ...         assert self.sqlstatementsdir is not None
 ...         schema_sql = (
