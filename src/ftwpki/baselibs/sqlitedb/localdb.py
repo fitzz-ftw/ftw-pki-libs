@@ -13,6 +13,7 @@ Modul localdb documentation
 import json
 import sqlite3
 from collections.abc import Callable
+from contextlib import closing
 from pathlib import Path
 from sqlite3 import Connection, IntegrityError
 from typing import Protocol, cast
@@ -51,8 +52,8 @@ def create_database(self, db_filename:str|Path) -> None:
     :param db_filename: Path to the SQLite database file.
     """
     sql = self.sql_from_file("create-index-table.sql")
-    con = sqlite3.connect(db_filename)                  
-    con.execute(sql)                                    
+    with closing(sqlite3.connect(self.dbfile)) as con:
+        con.execute(sql)                                    
     
 def local_db_factory()  -> LocalDBProtocol:
     """

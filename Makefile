@@ -3,7 +3,7 @@ DEPLOY_BRANCH = main
 TAG_FILE      = TAGMESSAGE.txt
 MERGE_file    = MERGEMESSAGE.txt
 OLD_MSG_DIR   = old_messages
-CLEAN_DIRS    = docs/build dist build .tox .pytest_cache .mypy_cache 
+CLEAN_DIRS    = doc/build dist build .tox .pytest_cache .mypy_cache 
 
 GIT    = git
 MAKE   = make
@@ -16,7 +16,7 @@ YELLOW = \033[0;33m
 GREEN  = \033[0;32m
 NC     = \033[0m
 
-.PHONY: help prepare-master init-msg prepare-tag deploy clean html tox \
+.PHONY: help docs html-coverage prepare-master init-msg prepare-tag deploy clean html tox \
         test-deploy check-gitclean check-upstream check-v clean-test-tags check-tools
 
 # Default goal: check environment first, then show help
@@ -26,7 +26,8 @@ default: check-tools help
 help:
 	@printf "\n$(GREEN)%s$(NC)\n" "Python Project Management - Makefile"
 	@printf "$(YELLOW)%s$(NC)\n" "Usage: make <target> [V=x.y.z]"
-	@printf "  $(YELLOW)make help$(NC)                Show this help message (standard info)\n\n"
+	@printf "  $(YELLOW)make help$(NC)                Show this help message (standard info)\n"
+	@printf "  $(YELLOW)make docs$(NC)                Show detailed workflow documentation\n\n"
 	@printf "$(GREEN)%s$(NC)\n" "Main Workflows:"
 	@printf "  $(YELLOW)make merge-release$(NC)            Merge feature to $(DEPLOY_BRANCH) (runs tox + uses $(MERGE_file))\n"
 	@printf "  $(YELLOW)make deploy V=x.y.z$(NC)           Production Release: Tag & Push to PyPI via GitHub Actions\n"
@@ -38,6 +39,7 @@ help:
 	@printf "  $(YELLOW)make tox$(NC)                 Run all tests using tox\n"
 	@printf "  $(YELLOW)make build$(NC)               Build package (sdist & wheel) via tox\\n"
 	@printf "  $(YELLOW)make html$(NC)                Generate Sphinx HTML documentation\n"
+	@printf "  $(YELLOW)make html-coverage$(NC)       Run docstring coverage report in doc/\n"
 	@printf "  $(YELLOW)make check-tools$(NC)         Show versions and paths of used tools\n\n"
 	@printf "$(GREEN)%s$(NC)\n" "Validation & Safety (Internal):$(NC)\n"
 	@printf "  $(YELLOW)make ci-prepare$(NC)          Prepare CI environment (Install tools like tox/build)\\n"
@@ -47,6 +49,19 @@ help:
 	@printf "$(GREEN)%s$(NC)\n" "Cleanup:"
 	@printf "  $(YELLOW)make clean$(NC)               Remove build artifacts and caches\n"
 	@printf "  $(YELLOW)make clean-test-tags$(NC)     Remove all test-tags (Local & Remote/GitHub)\n"
+
+docs:
+	@printf "\n$(GREEN)%s$(NC)\n\n" "Python Project Management - Workflow Documentation"
+	@printf "1. Merge:\n"
+	@printf "   Write notes to $(MERGE_file), then run 'make merge-release'.\n\n"
+	@printf "2. Test release:\n"
+	@printf "   Write notes to $(TAG_FILE), then run 'make test-deploy V=x.y.z',\n"
+	@printf "   'make test-deploy-git V=x.y.z' or 'make test-deploy-direct V=x.y.z'.\n\n"
+	@printf "3. Production release:\n"
+	@printf "   On $(DEPLOY_BRANCH) with clean tree and $(TAG_FILE) filled,\n"
+	@printf "   run 'make deploy V=x.y.z'.\n\n"
+	@printf "4. Docs & tests:\n"
+	@printf "   'make tox', 'make build', 'make html', 'make html-coverage'.\n"
 
 # --- Tool Check ---
 check-tools:

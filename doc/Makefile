@@ -3,19 +3,18 @@ SPHINXOPTS      ?=
 SPHINXBUILD     ?= sphinx-build
 SOURCEDIR       = source
 BUILDDIR        = build
-XMLDIR			= builxml
+XMLDIR          = builxml
 AUTOSUMMERYDIR  = $(SOURCEDIR)/devel/api
 PYTHON          = python
 
-WORKSPACEDIR = ..
-COVER_PROG = interrogate
+WORKSPACEDIR    = ..
+COVER_PROG      = interrogate
 COVER_PROG_ARGS = -c $(WORKSPACEDIR)/pyproject.toml \
-			--generate-badge $(WORKSPACEDIR) \
-			--exclude $(WORKSPACEDIR)/**/_version.py \
-			--exclude $(WORKSPACEDIR)/**/test-*.py
-			
+                  --generate-badge $(WORKSPACEDIR) \
+                  --exclude $(WORKSPACEDIR)/**/_version.py \
+                  --exclude $(WORKSPACEDIR)/**/test-*.py
 
-BADGE_FILE = interrogate_badge.svg
+BADGE_FILE      = interrogate_badge.svg
 
 # Color codes for terminal feedback
 GREEN           = \033[0;32m
@@ -26,18 +25,51 @@ NC              = \033[0m
 # Explicit default goal
 .DEFAULT_GOAL := help
 
-.PHONY: help html htmlpure coverage clean api-json html-coverage-full epub check-sphinx
+.PHONY: help docs info html htmlpure json coverage html-debug html-coverage-full epub clean check-sphinx
 
-# Custom help menu reflecting your full workflow
+# Compact help menu (default target)
 help:
-	@printf "$(BLUE)FTW Patch Build System$(NC)\n"
-	@printf "Please use 'make <target>' where <target> is one of:\n\n"
-	@printf "  $(GREEN)html$(NC)                Builds coverage AND dirhtml (Original Workflow)\n"
-	@printf "  $(GREEN)htmlpure$(NC)            Builds standard HTML only\n"
-	@printf "  $(GREEN)epub$(NC)                Builds ePub (with assets & custom_epub.css)\n"
-	@printf "  $(BLUE)coverage$(NC)            Generates coverage reports\n"
-	@printf "  $(BLUE)html-coverage-full$(NC)  Full run: Coverage + HTML + JSON Export\n"
-	@printf "  $(YELLOW)clean$(NC)               Removes $(BUILDDIR) and API RSTs\n"
+	@printf "$(BLUE)FTW PKI Build System$(NC)\n"
+	@printf "Usage: make <target> [SPHINXOPTS=...] [O=...]\n\n"
+	@printf "  $(GREEN)html$(NC)                Clean, run interrogate badge, build dirhtml\n"
+	@printf "  $(GREEN)htmlpure$(NC)            Build standard HTML only\n"
+	@printf "  $(GREEN)epub$(NC)                Build ePub output\n"
+	@printf "  $(BLUE)coverage$(NC)            Run verbose interrogate report for uncovered items\n"
+	@printf "  $(BLUE)html-coverage-full$(NC)  Run Sphinx coverage builder + dirhtml\n"
+	@printf "  $(BLUE)json$(NC)                Build Sphinx JSON output\n"
+	@printf "  $(BLUE)html-debug$(NC)          Build pseudoxml debug output into $(XMLDIR)\n"
+	@printf "  $(YELLOW)clean$(NC)               Remove $(BUILDDIR), $(XMLDIR), and generated API RSTs\n"
+	@printf "  $(YELLOW)info$(NC)                Show resolved paths and tool variables\n"
+	@printf "  $(YELLOW)docs$(NC)                Show detailed workflow and target documentation\n"
+
+# Detailed documentation for targets and workflows
+docs:
+	@printf "$(BLUE)FTW PKI Documentation & Workflow Guide$(NC)\n\n"
+	@printf "Targets:\n"
+	@printf "  html                Runs 'clean' and 'check-sphinx', updates the interrogate\n"
+	@printf "                      SVG badge in $(WORKSPACEDIR)/doc/source/, then builds dirhtml.\n"
+	@printf "  htmlpure            Runs Sphinx 'html' builder without badge regeneration.\n"
+	@printf "  epub                Runs Sphinx 'epub' builder.\n"
+	@printf "  coverage            Runs interrogate with --omit-covered-files -vv on $(WORKSPACEDIR)/src.\n"
+	@printf "  html-coverage-full  Runs Sphinx '-b coverage' and '-b dirhtml' into $(BUILDDIR).\n"
+	@printf "  json                Runs Sphinx 'json' builder.\n"
+	@printf "  html-debug          Runs Sphinx '-T -b pseudoxml' into $(XMLDIR).\n"
+	@printf "  clean               Deletes $(BUILDDIR), $(XMLDIR), and *.rst files under $(AUTOSUMMERYDIR).\n"
+	@printf "  info                Prints configured directories and binaries.\n\n"
+	@printf "Examples:\n"
+	@printf "  make html\n"
+	@printf "  make coverage\n"
+	@printf "  make SPHINXOPTS='-W' htmlpure\n"
+
+# Show resolved configuration
+info:
+	@printf "WORKSPACEDIR   = %s\n" "$(WORKSPACEDIR)"
+	@printf "SOURCEDIR      = %s\n" "$(SOURCEDIR)"
+	@printf "BUILDDIR       = %s\n" "$(BUILDDIR)"
+	@printf "XMLDIR         = %s\n" "$(XMLDIR)"
+	@printf "AUTOSUMMERYDIR = %s\n" "$(AUTOSUMMERYDIR)"
+	@printf "SPHINXBUILD    = %s\n" "$(SPHINXBUILD)"
+	@printf "COVER_PROG     = %s\n" "$(COVER_PROG)"
 
 # Verify environment
 check-sphinx:
@@ -45,13 +77,11 @@ check-sphinx:
 
 # --- Original Workflows ---
 
-
-# Your 'html' target: always cleans and runs coverage first
+# Always cleans and refreshes coverage badge before building dirhtml
 html: clean check-sphinx
 	@printf "$(GREEN)%s$(NC)\n" "--- Running Coverage ---"
-# 	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 	-@$(COVER_PROG) $(COVER_PROG_ARGS) $(WORKSPACEDIR)/src
-	-@ cp -f $(WORKSPACEDIR)/$(BADGE_FILE) $(WORKSPACEDIR)/doc/source/$(BADGE_FILE)
+	-@ $(PYTHON) -c "import shutil, pathlib; src = pathlib.Path('$(WORKSPACEDIR)/$(BADGE_FILE)'); dst = pathlib.Path('$(WORKSPACEDIR)/doc/source/$(BADGE_FILE)'); src.exists() and (dst.parent.mkdir(parents=True, exist_ok=True), shutil.copy2(src, dst))"
 	@printf "$(GREEN)%s$(NC)\n" "--- Building HTML (dirhtml) ---"
 	@$(SPHINXBUILD) -M dirhtml "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
@@ -61,21 +91,18 @@ htmlpure: check-sphinx
 json: check-sphinx
 	@$(SPHINXBUILD) -M json "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
-
 coverage: check-sphinx
 	@printf "$(GREEN)%s$(NC)\n" "--- Running Coverage ---"
-# 	@$(SPHINXBUILD) -M coverage "$(SOURCEDIR)" "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 	@$(COVER_PROG) $(COVER_PROG_ARGS) --omit-covered-files -vv $(WORKSPACEDIR)/src
 
 html-debug:
-	@$(SPHINXBUILD)  -T -b pseudoxml "$(SOURCEDIR)" "$(XMLDIR)" $(SPHINXOPTS) $(O)
-
+	@$(SPHINXBUILD) -T -b pseudoxml "$(SOURCEDIR)" "$(XMLDIR)" $(SPHINXOPTS) $(O)
 
 html-coverage-full: check-sphinx
-	@echo "INFO: Starting FULL COVERAGE check..."  
-	@$(SPHINXBUILD) -b coverage "$(SOURCEDIR)" "$(BUILDDIR)/coverage"  
-	@echo "INFO: Starting HTML Build..."  
-	@$(SPHINXBUILD) -b dirhtml "$(SOURCEDIR)" "$(BUILDDIR)/html"  
+	@echo "INFO: Starting FULL COVERAGE check..."
+	@$(SPHINXBUILD) -b coverage "$(SOURCEDIR)" "$(BUILDDIR)/coverage"
+	@echo "INFO: Starting HTML Build..."
+	@$(SPHINXBUILD) -b dirhtml "$(SOURCEDIR)" "$(BUILDDIR)/html"
 	@echo "SUCCESS: Reports in $(BUILDDIR)/coverage, HTML in $(BUILDDIR)/html"
 
 # --- New Asset-aware Targets ---
@@ -88,9 +115,8 @@ epub: check-sphinx
 
 clean:
 	@printf "$(YELLOW)%s$(NC)\n" "--- Cleaning build directory and API cache ---"
-	rm -rf $(BUILDDIR)
+	rm -rf $(BUILDDIR) $(XMLDIR)
 	@if [ -d "$(AUTOSUMMERYDIR)" ]; then \
 		find "$(AUTOSUMMERYDIR)" -name "*.rst" -type f -delete 2>/dev/null || true; \
 	fi
 	@printf "$(GREEN)%s$(NC)\n" "Clean complete."
-

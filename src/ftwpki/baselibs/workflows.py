@@ -148,7 +148,13 @@ class CSRWorkflow:
         self._password = PasswordDoubleCheck(min_delay=1.5, require_terminal=False)()
 
     def key_pair_creation(self) -> None:
-        """Create a new RSA key pair."""
+        """
+        Create a new EC or RSA key pair, depending on the policy.
+
+        EC is used by default, while RSA remains required for user policies
+        until S/MIME encryption with EC works reliably across target email
+        clients.
+        """
         # SECTION - Keypair Creation
         if isinstance(self._policy, UserPolicy):
             self._private_key, _ = generate_rsa_key_pair(

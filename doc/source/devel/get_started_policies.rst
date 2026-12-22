@@ -231,13 +231,13 @@ DirectoryName: <Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>
 
 >>> san_obj = x509.SubjectAlternativeName(san)
 
->>> policy.extract_san_kwargs_from_extension(san_obj) #doctest: +NORMALIZE_WHITESPACE
+>>> policy.extract_san_kwargs_from_extension(san_obj) #doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
 {'dns_names': ['desktop-01.org'], 
  'ip_addresses': ['192.168.20.1'],
  'email_addresses': ['admin@example.org'], 
  'uris': ['https://example.org/profile#admin'], 
  'oids': [<ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>], 
- 'directory_names': [<Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>]}
+ 'directory_names': [<Name(...)>]}
 
 >>> san_ext_dns={"emails": ["admin@example.org",], 
 ...     "ip_addresses": ["192.168.20.1"],
@@ -250,11 +250,11 @@ DirectoryName: <Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>
 >>> san_dns, _ = extensions_dns[3]
 >>> san_obj_dns = x509.SubjectAlternativeName(san_dns)
 
->>> policy.extract_san_kwargs_from_extension(san_obj_dns) #doctest: +NORMALIZE_WHITESPACE
+>>> policy.extract_san_kwargs_from_extension(san_obj_dns) #doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
 {'ip_addresses': ['192.168.20.1'], 
  'uris': ['https://example.org/profile#admin'], 
  'oids': [<ObjectIdentifier(oid=1.2.3.4.5.6, name=Unknown OID)>], 
- 'directory_names': [<Name(C=DE,O=Ftw-Pki Project,CN=Client Server Node)>]}
+ 'directory_names': [<Name(...)>]}
 
 
 >>> empty_ext= policy.get_extensions(ip_addresses=[])

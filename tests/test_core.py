@@ -1,9 +1,10 @@
 import pytest
-from cryptography.exceptions import UnsupportedAlgorithm
+
+# from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import (
-    dh,
-    dsa,
+    # dh, cryptography deprecated and cancelled support
+    # dsa, cryptography deprecated and cancelled support
     ec,
     ed448,
     ed25519,
@@ -27,12 +28,12 @@ def _unsupported_private_keys():
         ed448.Ed448PrivateKey.generate(),
         x25519.X25519PrivateKey.generate(),
         x448.X448PrivateKey.generate(),
-        dh.generate_parameters(generator=2, key_size=512).generate_private_key(),
+        # dh.generate_parameters(generator=2, key_size=512).generate_private_key(),
     ]
-    try:
-        keys.append(dsa.generate_private_key(key_size=512))
-    except (ValueError, UnsupportedAlgorithm):
-        pass
+    # try:
+    #     keys.append(dsa.generate_private_key(key_size=512))
+    # except (ValueError, UnsupportedAlgorithm):
+    #     pass
     keys = [
         key.private_bytes(
             encoding=serialization.Encoding.PEM,

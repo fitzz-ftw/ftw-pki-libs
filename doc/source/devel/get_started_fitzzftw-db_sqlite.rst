@@ -8,6 +8,7 @@ Setup temporary paths for isolated doctest execution
 
 >>> from pathlib import Path
 >>> import sqlite3
+>>> from contextlib import closing
 >>> from tempfile import TemporaryDirectory
 >>> from fitzzftw.rdbm_manager.db_sqlite import (
 ...     Database,
@@ -79,7 +80,7 @@ assigning ``self._db_file``:
 ...             "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);"
 ...             "INSERT INTO users (id, name) VALUES (1, 'Ada'), (2, 'Grace');"
 ...         )
-...         with sqlite3.connect(self.dbfile) as conn:
+...         with closing(sqlite3.connect(self.dbfile)) as conn:
 ...             conn.executescript(schema_sql)
 
 If ``sqlstatementsdir`` is not set when ``createDatabase`` exists, assigning a

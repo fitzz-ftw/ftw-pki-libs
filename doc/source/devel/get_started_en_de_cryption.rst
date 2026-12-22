@@ -1,11 +1,6 @@
 Getting Started with ``en_de_cryption``
 ========================================
 
-.. fehlende Zeilen
-     290, 311
-
-.. jetzt abgedeckt
-    83, 115, 120, 123-124, 132, 136, 147, 204, 253, 258, 263, 286,
 
 .. code-block:: python
 
@@ -134,14 +129,28 @@ Signature and verification error cases
         ...
     ValueError: Container signature verification failed
 
+Next test block is obsolated because `cryptography` did not support `DSA` keys anymore and there for skipped.
+
 .. code-block:: python
 
-    >>> from cryptography.hazmat.primitives.asymmetric import dsa
-    >>> dsa_key = dsa.generate_private_key(key_size=2048)
-    >>> _sign_payload(dsa_key, b"hdr", b"ct")  # type: ignore[arg-type]
+    >>> from cryptography.hazmat.primitives.asymmetric import dsa #doctest: +SKIP
+    >>> dsa_key = dsa.generate_private_key(key_size=2048) #doctest: +SKIP
+    >>> _sign_payload(dsa_key, b"hdr", b"ct")  #doctest: +SKIP 
     Traceback (most recent call last):
         ...
     TypeError: Unsupported signer private key: DSAPrivateKey
+
+The next block checks that `_sign_payload` rejects non-signing key types such as X25519.
+
+.. code-block:: python
+
+    >>> from cryptography.hazmat.primitives.asymmetric import x25519
+    >>> x25519_key = x25519.X25519PrivateKey.generate()
+    >>> _sign_payload(x25519_key, b"hdr", b"ct")
+    Traceback (most recent call last):
+        ...
+    TypeError: Unsupported signer private key: X25519PrivateKey
+
 
 .. code-block:: python
 

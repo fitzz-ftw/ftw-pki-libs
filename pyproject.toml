@@ -121,6 +121,7 @@ addopts = [
   "--doctest-glob=get_started_*.rst",
   "--cov-report=term",
   "--cov-report=html",
+  "--doctest-continue-on-failure", # Doctestdateien werden auch bei Testfehlern bis zum Schluss ausgeführt.
 ]
 minversion = "7.0"
 testpaths = [
@@ -144,10 +145,9 @@ exclude_also = [
   "# py 3.11 only",
   "# not py 3.11"
 ]
-fail_under = 90
+fail_under = 100
 show_missing = true
-#format = "text"
-#
+
 [tool.coverage.html]
 # Das entspricht --cov-report=html:doc/build/coverage
 directory = "doc/build/test_coverage/baselibs"

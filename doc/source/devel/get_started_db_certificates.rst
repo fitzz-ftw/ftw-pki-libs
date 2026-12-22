@@ -32,10 +32,17 @@ Traceback (most recent call last):
 TypeError: Argument must be a datetime, got <class 'NoneType'>.
 
 >>> iso_str = _dt_to_iso(now)
->>> _dt_from_iso(None)
+>>> _dt_from_iso(None) #doctest: +ELLIPSIS
 Traceback (most recent call last):
 ...
+TypeError: fromisoformat...argument must be str...
+
+Until Python 3.14:
 TypeError: fromisoformat: argument must be str
+
+Since Python 3.15:
+TypeError: fromisoformat() argument must be str, not None
+
 
 >>> _dt_from_iso(iso_str) == now
 True
