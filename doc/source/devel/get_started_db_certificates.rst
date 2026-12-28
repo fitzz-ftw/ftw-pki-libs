@@ -86,11 +86,11 @@ Building a ``DistinguishedName`` from a cryptography ``x509.Name``:
 
 Missing ``COUNTRY_NAME`` or ``COMMON_NAME`` raises ``ValueError``:
 
->>> incomplete_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "only-cn")])
+>>> incomplete_name = x509.Name([x509.NameAttribute(NameOID.COUNTRY_NAME, "US")])
 >>> DistinguishedName.from_x509(incomplete_name)
 Traceback (most recent call last):
     ...
-ValueError: x509.Name must contain both COUNTRY_NAME and COMMON_NAME.
+ValueError: x509.Name must contain COMMON_NAME.
 
 ``SanEntries`` serialization and X.509 extension parsing
 ---------------------------------------------------------
@@ -318,4 +318,31 @@ Traceback (most recent call last):
     ...
 ValueError: Wrong value for status='Va'.
 
+.. DOC - Context erstellen
 
+Handle minimal Distinguish Name
+--------------------------------
+
+>>> dn_min = DistinguishedName(common_name="test")
+
+>>> dn_min.to_dict() #doctest: +NORMALIZE_WHITESPACE
+{'common_name': 'test'} 
+
+>>> dn_min.as_hash20()
+'d48619cb41cffde30a04'
+
+>>> dn_min.to_json()
+'{"common_name": "test"}'
+
+
+>>> dn_min2 = DistinguishedName.from_dict({"common_name": "test2"})
+
+
+>>> dn_min2.as_hash20()
+'00a595fde6b441ed8aea'
+
+
+>>> dn_min3 = DistinguishedName.from_json('{"common_name": "test3"}')
+
+>>> dn_min3.as_hash20()
+'c2ac68ecbc0b19ad5d4c'

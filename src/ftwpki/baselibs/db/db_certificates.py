@@ -19,6 +19,7 @@ from typing import Any, Optional, Self
 
 from cryptography import x509
 
+from ftwpki.baselibs.core import clean_distinguished_name
 from ftwpki.baselibs.db.types_protocols import (
     CERT_STATUS_EXPIRED,
     CERT_STATUS_VALID,
@@ -56,15 +57,16 @@ class DistinguishedName:
     A pure data class for x509 distinguished name attributes.
     """
 
-    country_name: str
-    """
-    The country name (C) component of the distinguished name.
-    """
-
     common_name: str
     """
     The common name (CN) component of the distinguished name.
     """
+
+    country_name: Optional[str] =None
+    """
+    The country name (C) component of the distinguished name.
+    """
+
 
     email: Optional[str] = None
     """The email address component of the distinguished name."""
@@ -95,15 +97,17 @@ class DistinguishedName:
 
         :returns: Dictionary with all distinguished name fields.
         """
-        return {
-            "country_name": self.country_name,
+        ret = {
             "common_name": self.common_name,
+            "country_name": self.country_name,
             "email": self.email,
             "state_or_province_name": self.state_or_province_name,
             "locality_name": self.locality_name,
             "organization_name": self.organization_name,
             "organizational_unit_name": self.organizational_unit_name,
         }
+        
+        return clean_distinguished_name(ret)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Self:
@@ -114,7 +118,7 @@ class DistinguishedName:
         :returns: New DistinguishedName instance.
         """
         return cls(
-            country_name=data["country_name"],
+            country_name=data.get("country_name"),
             common_name=data["common_name"],
             email=data.get("email"),
             state_or_province_name=data.get("state_or_province_name"),
@@ -138,16 +142,17 @@ class DistinguishedName:
 
         :returns: First 20 hex characters of the UTF-8 JSON SHA-256 digest.
         """
+        content = {
+                        "country_name": self.country_name,
+                        "common_name": self.common_name,
+                        "email": self.email,
+                        "locality_name": self.locality_name,
+                        "organization_name": self.organization_name,
+                        "organizational_unit_name": self.organizational_unit_name,
+                        "state_or_province_name": self.state_or_province_name,
+                    }
         content = json.dumps(
-            {
-                "country_name": self.country_name,
-                "common_name": self.common_name,
-                "email": self.email,
-                "locality_name": self.locality_name,
-                "organization_name": self.organization_name,
-                "organizational_unit_name": self.organizational_unit_name,
-                "state_or_province_name": self.state_or_province_name,
-            },
+            clean_distinguished_name(content),
             sort_keys=True,
             separators=(",", ":"),
             ensure_ascii=False,
@@ -172,7 +177,7 @@ class DistinguishedName:
         Create a DistinguishedName instance from an x509.Name object.
 
         :param name: X.509 name object from cryptography.
-        :raises ValueError: If COUNTRY_NAME or COMMON_NAME is missing.
+        :raises ValueError: If COMMON_NAME is missing.
         :returns: New DistinguishedName instance.
         """
         # Map X.509 NameOID attributes to dataclass fields.
@@ -193,8 +198,8 @@ class DistinguishedName:
             if attrs:
                 values[attr_name] = attrs[0].value
 
-        if "country_name" not in values or "common_name" not in values:
-            raise ValueError("x509.Name must contain both COUNTRY_NAME and COMMON_NAME.")
+        if "common_name" not in values:
+            raise ValueError("x509.Name must contain COMMON_NAME.")
 
         return cls.from_dict(values)
 
@@ -297,6 +302,7 @@ class SanEntries:
 
 @dataclass(slots=True)
 class CertificateEntry:
+    # SECTION - Fields
     """
     A pure data for x509 certificate attributes.
     """
@@ -371,6 +377,7 @@ class CertificateEntry:
     """
     The reason for certificate revocation.
     """
+    # !SECTION - Fields
 
     def __post_init__(self) -> None:
         """
@@ -428,15 +435,16 @@ class CertificateEntry:
 
         :returns: Dictionary representation with _id and optional _rev.
         """
+        issuer_hash20 = str(self.issuer.as_hash20() if self.issuer is not None else "")
         if not self._id:
             self._id = self.create_id(
-                str(self.serial_number), str(self.issuer.as_hash20() 
-                                             if self.issuer is not None else "")
+                str(self.serial_number), issuer_hash20
             )
         ret= {
             "_id": self._id,
             "serial_number": str(self.serial_number),
             "cert_type": self.cert_type,
+            "issuer_hash20": issuer_hash20,
             "status": self.validate_status_entry(self.status, _dt_to_iso(self.not_after)),
             "not_before": _dt_to_iso(self.not_before),
             "not_after": _dt_to_iso(self.not_after),

@@ -282,7 +282,7 @@ False
 >>> extensions = ocs_policy.get_extensions(dns_names=["node-7.cluster.local","192.168.20.4"])
 >>> no_extensions = ocs_policy.get_extensions()
 
->>> from ftwpki.baselibs.policies import CrlSignPolicy
+>>> from ftwpki.baselibs.policy_crl import CrlSignPolicy
 >>> crl_sign_policy = CrlSignPolicy()
 >>> extensions = crl_sign_policy.get_extensions(dns_names=["node-7.cluster.local","192.168.20.4"])
 >>> no_extensions = crl_sign_policy.get_extensions()

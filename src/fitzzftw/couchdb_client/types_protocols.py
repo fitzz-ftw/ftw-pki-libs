@@ -26,7 +26,7 @@ Represents a database error response with code and reason.
 # SECTION - TypeDicts
 
 
-class QueryEntry(TypedDict):
+class QueryEntry(TypedDict): # pyright: ignore[reportGeneralTypeIssues]
     """
     A single query parameter entry.
     """
@@ -94,7 +94,7 @@ class CouchDBClientProtocol(Protocol):
         Flag indicating whether authentication exceptions should be raised **(rw)**.
 
         :param value: True for exceptions should be raised.
-        :return: False for exceptions should **not** be raised, the default.
+        :returns: False for exceptions should **not** be raised, the default.
         """
         ...
     @auth_exception.setter
@@ -103,7 +103,7 @@ class CouchDBClientProtocol(Protocol):
         Flag indicating whether authentication exceptions should be raised **(rw)**.
 
         :param value: True for exceptions should be raised.
-        :return: False for exceptions should **not** be raised, the default.
+        :returns: False for exceptions should **not** be raised, the default.
         """
         ...
 

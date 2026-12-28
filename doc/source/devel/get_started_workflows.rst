@@ -206,7 +206,6 @@ True
 
 >>> get_subject_dict(csr_obj) #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
 {'countryName': 'DE', 
- 'stateOrProvinceName': '', 
  'localityName': 'Somewherecity', 
  'organizationName': 'Fitzz TeXnik Welt', 
  'organizationalUnitName': 'IT-Security', 

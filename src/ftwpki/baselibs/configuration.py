@@ -268,7 +268,7 @@ class BasePKIConfig:
         """
         The entries of the configuration file for this configuration **(ro)**.
 
-        :return: A deepcopy of the dictionary with the entries.
+        :returns: A deepcopy of the dictionary with the entries.
         """
         return deepcopy(self._raw_data)
 
@@ -348,7 +348,7 @@ class RootSignerPKIConfig(BasePKIConfig):
         Retrieve the content of a private key.
 
         :param key_name: The filename of the private key.
-        :return: The binary content of the private key.
+        :returns: The binary content of the private key.
         """
         if "private_keys" in self.in_zip:
             return self._pki_conf.additional_files[key_name]
@@ -387,7 +387,7 @@ class RootSignerPKIConfig(BasePKIConfig):
         """
         List of all policy files available in the configuration **(ro)**.
 
-        :return: A list of filenames ending with .policy.
+        :returns: A list of filenames ending with .policy.
         """
         return [f for f in self._pki_conf.additional_files.keys() if f.endswith(".policy")]
 
@@ -397,7 +397,7 @@ class RootSignerPKIConfig(BasePKIConfig):
 
         :param policyname: The name of the policy file.
         :param section: The section within the TOML file.
-        :return: Dictionary containing the DN policy data.
+        :returns: Dictionary containing the DN policy data.
         """
         toml = self._pki_conf.additional_files[policyname].decode("utf-8")
         return _get_toml_policy_data("dn", file_content=toml, section=section)
@@ -408,7 +408,7 @@ class RootSignerPKIConfig(BasePKIConfig):
 
         :param policyname: The name of the policy file.
         :param section: The section within the TOML file.
-        :return: Dictionary containing the extension data.
+        :returns: Dictionary containing the extension data.
         """
         toml = self._pki_conf.additional_files[policyname].decode("utf-8")
         return _get_toml_policy_data("ext", file_content=toml, section=section)

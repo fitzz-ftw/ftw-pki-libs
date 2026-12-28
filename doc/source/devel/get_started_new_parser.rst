@@ -186,35 +186,35 @@ policy='server')
 
 >>> dnarg.arguments #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
 [(['-C', '--countryName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'ISO 3166-1 alpha-2 country code (e.g., DE, US). Affects certificate trust and 
             legal jurisdiction. (Default: %(default)s)', 
    'dest': 'countryName'}), 
  (['-ST', '--stateOrProvinceName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
   'type': <class 'str'>, 
   'help': 'Full name of the state or province. Important for identifying the physical 
             location of the entity. (Default: %(default)s)', 
   'dest': 'stateOrProvinceName'}), 
  (['-L', '--localityName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'City or town name. Essential for physical identity verification in 
             high-assurance certificates. (Default: %(default)s)', 
    'dest': 'localityName'}), 
  (['-O', '--organizationName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'Legal name of the organization. Often used in OV (Organization Validated) 
             certificates to prove legal entity existence. (Default: %(default)s)', 
    'dest': 'organizationName'}), 
  (['-OU', '--organizationalUnitName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'Department or section name (e.g., IT, Security). Used to distinguish internal 
@@ -229,7 +229,7 @@ policy='server')
    'dest': 'commonName'}), 
  (['-subj'], 
   {'default': '', 
-   'action': <class 'ftwpki.baselibs._cli_parser.SubjAction'>, 
+   'action': <class 'ftwpki.baselibs.cli_parser.SubjAction'>, 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'Full Distinguished Name string. Overrides individual flags. 
@@ -263,35 +263,35 @@ stateOrProvinceName='')
 
 >>> csr_args.arguments #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
 [(['-C', '--countryName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'ISO 3166-1 alpha-2 country code (e.g., DE, US). Affects certificate trust and 
             legal jurisdiction. (Default: %(default)s)', 
    'dest': 'countryName'}), 
  (['-ST', '--stateOrProvinceName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
   'type': <class 'str'>, 
   'help': 'Full name of the state or province. Important for identifying the physical 
             location of the entity. (Default: %(default)s)', 
   'dest': 'stateOrProvinceName'}), 
  (['-L', '--localityName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'City or town name. Essential for physical identity verification in 
             high-assurance certificates. (Default: %(default)s)', 
    'dest': 'localityName'}), 
  (['-O', '--organizationName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'Legal name of the organization. Often used in OV (Organization Validated) 
             certificates to prove legal entity existence. (Default: %(default)s)', 
    'dest': 'organizationName'}), 
  (['-OU', '--organizationalUnitName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'Department or section name (e.g., IT, Security). Used to distinguish internal 
@@ -306,7 +306,7 @@ stateOrProvinceName='')
    'dest': 'commonName'}), 
  (['-subj'], 
   {'default': '', 
-   'action': <class 'ftwpki.baselibs._cli_parser.SubjAction'>, 
+   'action': <class 'ftwpki.baselibs.cli_parser.SubjAction'>, 
    'sub_parser': 'dn',
    'type': <class 'str'>, 
    'help': 'Full Distinguished Name string. Overrides individual flags. 
@@ -414,33 +414,33 @@ uris=[])
 
 >>> cs_csr_args.setup_args()
 
->>> cs_csr_args.arguments #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE -REPORT_NDIFF
+>>> cs_csr_args.arguments #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
 [(['-C', '--countryName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn', 
    'type': <class 'str'>, 
    'help': 'ISO 3166-1 alpha-2 country code (e.g., DE, US). Affects certificate trust and legal jurisdiction. (Default: %(default)s)', 
    'dest': 'countryName'}), 
  (['-ST', '--stateOrProvinceName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn', 
    'type': <class 'str'>, 
    'help': 'Full name of the state or province. Important for identifying the physical location of the entity. (Default: %(default)s)', 
    'dest': 'stateOrProvinceName'}), 
  (['-L', '--localityName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn', 
    'type': <class 'str'>, 
    'help': 'City or town name. Essential for physical identity verification in high-assurance certificates. (Default: %(default)s)', 
    'dest': 'localityName'}), 
  (['-O', '--organizationName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn', 
    'type': <class 'str'>, 
    'help': 'Legal name of the organization. Often used in OV (Organization Validated) certificates to prove legal entity existence. (Default: %(default)s)', 
    'dest': 'organizationName'}), 
  (['-OU', '--organizationalUnitName'], 
-  {'default': '', 
+  {'default': '.', 
    'sub_parser': 'dn', 
    'type': <class 'str'>, 
    'help': 'Department or section name (e.g., IT, Security). Used to distinguish internal responsibilities within the organization. (Default: %(default)s)', 
@@ -453,7 +453,7 @@ uris=[])
    'dest': 'commonName'}), 
  (['-subj'], 
   {'default': '', 
-   'action': <class 'ftwpki.baselibs._cli_parser.SubjAction'>, 
+   'action': <class 'ftwpki.baselibs.cli_parser.SubjAction'>, 
    'sub_parser': 'dn', 
    'type': <class 'str'>, 
    'help': 'Full Distinguished Name string. Overrides individual flags. Use format: /C=DE/O=Company/CN=example.com. (Default: %(default)s)', 
@@ -610,7 +610,17 @@ stateOrProvinceName='no')
 
 >>> dn_parser = PKIBaseParser(arg_conf=DistinguishedNameArguments, pre_parser=True)
 
+#DOC - überprüfen
+Hier muss man noch mal sehen ob dnsubject wirklich so sein soll/muss
 >>> dn_parser.parse_args(["-C", "de", "-subj", "/CN=Mein Name"  ]) #doctest: +ELLIPSIS +NORMALIZE_WHITESPACE
+DistinguishedNameArguments(commonName='Mein Name'
+countryName='de'
+dnsubject={'commonName': 'Mein Name', 'countryName': 'de', 'stateOrProvinceName': '.', 'localityName': '.', 'organizationName': '.', 'organizationalUnitName': '.'}
+localityName='.'
+organizationName='.'
+organizationalUnitName='.'
+stateOrProvinceName='.')
+
 DistinguishedNameArguments(commonName='Mein Name'
 countryName='de'
 dnsubject={'commonName': 'Mein Name', 'countryName': 'de'}

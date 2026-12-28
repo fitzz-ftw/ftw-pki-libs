@@ -119,13 +119,30 @@ def generate_ec_key_pair(passphrase: str | None) -> tuple[bytes, bytes]:
     return private_pem, public_pem
 # !FUNCTION - generate_ec_key_pair
 
+# FUNCTION - clean_distinguished_name
+def clean_distinguished_name(dn: dict[str,str|None]):
+    """
+    Remove empty or placeholder attributes from a distinguished name mapping.
+
+    Builds a new dictionary containing only entries from ``dn`` whose value is
+    not ``None`` and, after stripping surrounding whitespace, is not the
+    placeholder string ``"."``. The input mapping is not modified.
+
+    :param dn: Mapping of X.509 distinguished name attribute keys (for example,
+        ``"CN"``, ``"O"``, or ``"C"``) to string values or ``None``.
+    :returns: A new dictionary with ``None`` and ``"."`` entries removed.
+    """
+    return {k:v for k,v in dn.items() if not (v is None or v.strip() == '.') }
+# !FUNCTION - clean_distinguished_name
+
+
 # FUNCTION - create_distinguished_name
 def create_distinguished_name(
     common_name: str,
-    country: str,
-    state: str,
-    location: str,
-    organization: str,
+    country: str = ".",
+    state: str = ".",
+    location: str = ".",
+    organization: str = ".",
     organizational_unit: str = ".",
     email_address: str = ".",
 ) -> x509.Name:
@@ -149,19 +166,25 @@ def create_distinguished_name(
     :returns: An identity object containing the provided attributes.
     """
     attributes = [
-        x509.NameAttribute(NameOID.COUNTRY_NAME, country),
-        x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, state),
-        x509.NameAttribute(NameOID.LOCALITY_NAME, location),
-        x509.NameAttribute(NameOID.ORGANIZATION_NAME, organization),
+        x509.NameAttribute(NameOID.COUNTRY_NAME, country if country is not None else "."),
+        x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, state if state is not None else "."),
+        x509.NameAttribute(NameOID.LOCALITY_NAME, location if location is not None else "."),
+        x509.NameAttribute(
+            NameOID.ORGANIZATION_NAME, organization if organization is not None else "."
+        ),
+        x509.NameAttribute(
+            NameOID.ORGANIZATIONAL_UNIT_NAME,
+            organizational_unit if organizational_unit is not None else ".",
+        ),
+        x509.NameAttribute(
+            NameOID.EMAIL_ADDRESS, email_address if email_address is not None else "."
+        ),
+        x509.NameAttribute(NameOID.COMMON_NAME, common_name),
     ]
 
-    if organizational_unit != ".":
-        attributes.append(x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, organizational_unit))
-
-    if email_address != ".":
-        attributes.append(x509.NameAttribute(NameOID.EMAIL_ADDRESS, email_address))
-
-    attributes.append(x509.NameAttribute(NameOID.COMMON_NAME, common_name))
+    attributes = [item for item in attributes 
+                  if not (item.value is None or item.value.strip() == ".")
+                  ]
 
     return x509.Name(attributes)
 

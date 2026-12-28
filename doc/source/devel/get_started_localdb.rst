@@ -11,6 +11,7 @@ certificates and SQL template files into the test working directory.
 
 >>> from fitzzftw.devtools.testinfra import TestHomeEnvironment
 >>> from pathlib import Path
+>>> from shutil import copytree
 >>> env = TestHomeEnvironment(Path("doc/source/devel/testhome"))
 >>> env.setup(True)
 
@@ -24,6 +25,10 @@ certificates and SQL template files into the test working directory.
 
 >>> insert_cert_index = env.copy2cwd(test_data_dir / "sql-statements/insert-cert-index.sql", 
 ...         "sql-statements/insert-cert-index.sql")
+
+>>> _ = copytree(env.input_dir / "test-localdb"/ "sql-statements", env.output_dir/"sql-statements", dirs_exist_ok=True)
+
+
 
 Next, load the X.509 certificates and convert them into dictionaries with an
 explicit ``_id`` field so they can be stored in the local database[cite: 8, 9].
@@ -141,6 +146,7 @@ cursor lets us hit this branch directly without touching the SQLite file.
 ...     f"Document {infra_dict['_id']} not added.",
 ... )
 True
+
 
 
 

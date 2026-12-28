@@ -561,7 +561,7 @@ class OCSPPolicy(BasePolicy):
 
         return extensions
 
-class CrlSignPolicy(BasePolicy):
+class _CrlSignPolicy_old(BasePolicy): #pragma no cover has own module policy_crl
     """Policy for crlSign Certificates."""
 
     def __init__(self, **kwargs) -> None:

@@ -11,8 +11,6 @@ Signing Requests (CSR) using defined policies.
 """
 
 from pathlib import Path
-import pprint
-import sys
 from typing import Self
 
 from cryptography import x509
@@ -54,7 +52,7 @@ class CertificateRequest:
 
         :param kwargs: Arguments for extension processing. Use 'keep=True' to
                        receive the builder.
-        :return: A configured builder if 'keep' is True, otherwise None.
+        :returns: A configured builder if 'keep' is True, otherwise None.
         """
         # keep = extentions.pop("keep", None)
         # keep = keep if isinstance(keep, bool) and keep else False
@@ -80,7 +78,7 @@ class CertificateRequest:
         :param kwargs: Additional arguments passed to the policy extensions.
         :raises cryptography.exceptions.UnsupportedAlgorithm: If SHA512 is
                 not supported.
-        :return: The instance of the class (Self).
+        :returns: The instance of the class (Self).
         """
         builder = self.verify_input_arguments(keep=True, **kwargs)
         ski = x509.SubjectKeyIdentifier.from_public_key(private_key.public_key())

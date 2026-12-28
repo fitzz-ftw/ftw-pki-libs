@@ -50,10 +50,12 @@ class DatabaseProtocol(Protocol):
     """
     Protocol for SQLite database objects.
     """
-    dbfile:None | Path
-    """
-    Configured SQLite database file path **(rw)**.
-    """
+    @property
+    def dbfile(self)->None | Path:
+        """
+        Configured SQLite database file path **(rw)**.
+        """
+        ...
 
     db_rowfactory: tuple[str, Callable[..., Any] | Callable[..., Any]]|Callable[..., Any]
     """
@@ -69,7 +71,7 @@ class DatabaseProtocol(Protocol):
     """
     File extension used for SQL template files **(rw)**.
     """
-    createDatabase:Callable
+    # createDatabase:Callable
 
 # !CLASS - DatabaseProtocol
 

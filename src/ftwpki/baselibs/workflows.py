@@ -57,7 +57,7 @@ class CSRWorkflow:
         The policy applied to the CSR creation process **(rw)**.
 
         :param value: The policy to be applied.
-        :return: The current BasePolicy instance.
+        :returns: The current BasePolicy instance.
         """
         return self._policy
 
@@ -67,7 +67,7 @@ class CSRWorkflow:
         The policy applied to the CSR creation process **(rw)**.
 
         :param value: The policy to be applied.
-        :return: The current BasePolicy instance.
+        :returns: The current BasePolicy instance.
         """
         self._policy = value
 
@@ -77,7 +77,7 @@ class CSRWorkflow:
         Toggle the requirement for Subject Alternative Names **(rw)**.
 
         :param value: The boolean state to enable or disable SAN requirements.
-        :return: The current state of the SAN requirement.
+        :returns: The current state of the SAN requirement.
         """
         return self._mandantory_san
 
@@ -87,7 +87,7 @@ class CSRWorkflow:
         Toggle the requirement for Subject Alternative Names **(rw)**.
 
         :param value: The boolean state to enable or disable SAN requirements.
-        :return: The current state of the SAN requirement.
+        :returns: The current state of the SAN requirement.
         """
         self._mandantory_san = value
 

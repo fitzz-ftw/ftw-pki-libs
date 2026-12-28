@@ -81,7 +81,7 @@ def get_uni_path(logical_path: str) -> Path:
     as a standard relative or absolute path.
 
     :param logical_path: The path string with an optional identifier prefix.
-    :return: A pathlib.Path object pointing to the resolved location.
+    :returns: A pathlib.Path object pointing to the resolved location.
     """
     # Guard: Check for logical path format #identifier#
     if not (logical_path.startswith("#") and logical_path.count("#") >= 2):

@@ -39,4 +39,4 @@ supported Python versions (3.11 - 3.15).
    devel/get_started_revoke_crl
    devel/get_started_transport_ec
    devel/get_started_transport_mix
-
+   devel/get_started_localdb_queries

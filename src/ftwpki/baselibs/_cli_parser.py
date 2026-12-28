@@ -18,17 +18,15 @@ Main Features:
     * Integration with structural protocols for type safety.
 """
 
-import sys
 from argparse import (
-    Action,
     ArgumentError,
-    ArgumentParser,
-    Namespace,
 )
 from copy import deepcopy
 from pathlib import Path
 from tomllib import load
 from typing import Any, Callable, Generic, TypeAlias, TypeVar
+
+from ftwpki.baselibs.cli_parser import ArgparseFix311, SubjAction
 
 ALIAS_MAP = {
     "C": "countryName",
@@ -153,58 +151,57 @@ class ParserHelp:
 
 
 # CLASS - SubjAction
-class SubjAction(Action):
-    """
-    Argparse Action for parsing OpenSSL-style subject strings.
+# class SubjAction(Action):
+#     """
+#     Argparse Action for parsing OpenSSL-style subject strings.
 
-    This action converts a string like '/C=DE/CN=Example' into a dictionary
-    of Distinguished Name attributes, mapping short aliases to long
-    attribute names.
-    """
+#     This action converts a string like '/C=DE/CN=Example' into a dictionary
+#     of Distinguished Name attributes, mapping short aliases to long
+#     attribute names.
+#     """
 
-    @staticmethod
-    def _parse_subj_string(subj_str: str) -> dict[str, str]:
-        """
-        Parse a subject string into a normalized dictionary.
+#     @staticmethod
+#     def _parse_subj_string(subj_str: str) -> dict[str, str]:
+#         """
+#         Parse a subject string into a normalized dictionary.
 
-        :param subj_str: The raw subject string (e.g., from -subj).
-        :raises ValueError: If a fragment does not follow the 'Key=Value' format.
-        :returns: A dictionary of DN attributes.
-        """
-        # Trenne bei / oder , und filtere leere Fragmente
-        parts = [p.strip() for p in subj_str.replace(",", "/").split("/") if p.strip()]
-        subj_dict = {}
-        for part in parts:
-            if "=" not in part:
-                raise ValueError(
-                    f"Fragment '{part}' does not contain '=' (Expected format: Key=Value)"
-                )
+#         :param subj_str: The raw subject string (e.g., from -subj).
+#         :raises ValueError: If a fragment does not follow the 'Key=Value' format.
+#         :returns: A dictionary of DN attributes.
+#         """
+#         # Trenne bei / oder , und filtere leere Fragmente
+#         parts = [p.strip() for p in subj_str.replace(",", "/").split("/") if p.strip()]
+#         subj_dict = {}
+#         for part in parts:
+#             if "=" not in part:
+#                 raise ValueError(
+#                     f"Fragment '{part}' does not contain '=' (Expected format: Key=Value)"
+#                 )
 
-            key, value = part.split("=", 1)
-            key = key.strip()
-            long_name = ALIAS_MAP.get(key, key)
-            subj_dict[long_name] = value.strip()
+#             key, value = part.split("=", 1)
+#             key = key.strip()
+#             long_name = ALIAS_MAP.get(key, key)
+#             subj_dict[long_name] = value.strip()
 
-        return subj_dict
+#         return subj_dict
 
-    def __call__(
-        self,
-        parser: ArgumentParser,
-        namespace: Namespace,
-        values: str,
-        option_string: str | None = None,
-    ):
-        """
-        Execute the action during argument parsing.
+#     def __call__(
+#         self,
+#         parser: ArgumentParser,
+#         namespace: Namespace,
+#         values: str,
+#         option_string: str | None = None,
+#     ):
+#         """
+#         Execute the action during argument parsing.
 
-        :raises ArgumentError: If the subject string format is invalid.
-        """
-        try:
-            subj_dict = self._parse_subj_string(values)
-            setattr(namespace, self.dest, subj_dict)
-        except Exception as e:
-            raise ArgumentError(self, f"Ungültiges Subj-Format: {e}")
-
+#         :raises ArgumentError: If the subject string format is invalid.
+#         """
+#         try:
+#             subj_dict = self._parse_subj_string(values)
+#             setattr(namespace, self.dest, subj_dict)
+#         except Exception as e:
+#             raise ArgumentError(self, f"Ungültiges Subj-Format: {e}")
 
 # !CLASS - SubjAction
 
@@ -402,7 +399,7 @@ class DistinguishedNameArguments(BaseArguments):
         "countryName": {
             "flags": ["-C", "--countryName"],
             "kws": {
-                "default": "",
+                "default": ".",
                 "sub_parser": "dn",
             },
             "pre": {},
@@ -410,7 +407,7 @@ class DistinguishedNameArguments(BaseArguments):
         "stateOrProvinceName": {
             "flags": ["-ST", "--stateOrProvinceName"],
             "kws": {
-                "default": "",
+                "default": ".",
                 "sub_parser": "dn",
             },
             "pre": {},
@@ -418,7 +415,7 @@ class DistinguishedNameArguments(BaseArguments):
         "localityName": {
             "flags": ["-L", "--localityName"],
             "kws": {
-                "default": "",
+                "default": ".",
                 "sub_parser": "dn",
             },
             "pre": {},
@@ -426,7 +423,7 @@ class DistinguishedNameArguments(BaseArguments):
         "organizationName": {
             "flags": ["-O", "--organizationName"],
             "kws": {
-                "default": "",
+                "default": ".",
                 "sub_parser": "dn",
             },
             "pre": {},
@@ -434,7 +431,7 @@ class DistinguishedNameArguments(BaseArguments):
         "organizationalUnitName": {
             "flags": ["-OU", "--organizationalUnitName"],
             "kws": {
-                "default": "",
+                "default": ".",
                 "sub_parser": "dn",
             },
             "pre": {},
@@ -966,37 +963,37 @@ CSRMul: TypeAlias = CSRMultiSigningArguments
 
 
 # CLASS - ArgparseFix311
-class ArgparseFix311(ArgumentParser):
-    """
-    Custom ArgumentParser to fix Python 3.11 specific behaviors.
+# class ArgparseFix311(ArgumentParser):
+#     """
+#     Custom ArgumentParser to fix Python 3.11 specific behaviors.
 
-    Ensures that errors consistently raise ArgumentError instead of
-    exiting the process, which is critical for library usage and testing.
-    """
+#     Ensures that errors consistently raise ArgumentError instead of
+#     exiting the process, which is critical for library usage and testing.
+#     """
 
-    def error(self, message):
-        """
-        Handle parsing errors by raising ArgumentError.
+#     def error(self, message):
+#         """
+#         Handle parsing errors by raising ArgumentError.
 
-        :param message: The error message to report.
-        :raises ArgumentError: Always raises to prevent SystemExit.
-        """
-        if sys.version_info[:2] == (3, 11):  # py 3.11 only no cover
-            raise ArgumentError(None, message)
-        else:
-            super().error(message)  # not py 3.11 no·‌cover
+#         :param message: The error message to report.
+#         :raises ArgumentError: Always raises to prevent SystemExit.
+#         """
+#         if sys.version_info[:2] == (3, 11):  # py 3.11 only no cover
+#             raise ArgumentError(None, message)
+#         else:
+#             super().error(message)  # not py 3.11 no·‌cover
 
-    def exit(self, status=0, message=None):
-        """
-        Intercept exit calls to maintain control flow.
+#     def exit(self, status=0, message=None):
+#         """
+#         Intercept exit calls to maintain control flow.
 
-        :param status: Exit status code.
-        :param message: Optional error message.
-        """
-        if sys.version_info[:2] == (3, 11) and status != 0:  # py 3.11 only no cover
-            self.error(message or f"Exited with status {status}")
-        else:
-            super().exit(status, message)  # not py 3.11 no cover
+#         :param status: Exit status code.
+#         :param message: Optional error message.
+#         """
+#         if sys.version_info[:2] == (3, 11) and status != 0:  # py 3.11 only no cover
+#             self.error(message or f"Exited with status {status}")
+#         else:
+#             super().exit(status, message)  # not py 3.11 no cover
 
 
 # !CLASS - ArgparseFix311

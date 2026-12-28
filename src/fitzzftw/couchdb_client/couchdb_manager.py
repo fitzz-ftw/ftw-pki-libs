@@ -146,7 +146,7 @@ class CouchDBClient:
         non-boolean values.
 
         :param value: True for exceptions should be raised.
-        :return: False for exceptions should **not** be raised, the default.
+        :returns: False for exceptions should **not** be raised, the default.
         """
         return self._auth_exception
 
@@ -159,7 +159,7 @@ class CouchDBClient:
         non-boolean values.
 
         :param value: True for exceptions should be raised.
-        :return: False for exceptions should **not** be raised, the default.
+        :returns: False for exceptions should **not** be raised, the default.
         """
         if not isinstance(value, bool):
             raise ValueError("auth_exception must be a boolean value.")
