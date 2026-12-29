@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
 
@@ -33,7 +33,7 @@ jobs:
         run: echo "artifact_name=${{ github.event.repository.name }}-dist-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
 
       - name: Upload wheel artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.meta.outputs.artifact_name }}
           path: dist/*.whl
@@ -44,6 +44,7 @@ jobs:
     needs: build-wheel
     strategy:
       fail-fast: false
+      max-parallel: 5
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
@@ -55,14 +56,14 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
           cache: 'pip'
 
       - name: Download built wheel
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build-wheel.outputs.artifact_name }}
           path: dist
