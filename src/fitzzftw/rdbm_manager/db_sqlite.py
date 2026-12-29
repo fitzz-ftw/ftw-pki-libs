@@ -71,7 +71,7 @@ class DatabaseProtocol(Protocol):
     """
     File extension used for SQL template files **(rw)**.
     """
-    # createDatabase:Callable
+    createDatabase:Callable
 
 # !CLASS - DatabaseProtocol
 
