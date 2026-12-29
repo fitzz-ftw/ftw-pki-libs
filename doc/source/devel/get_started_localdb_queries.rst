@@ -138,7 +138,9 @@ True
 >>> value
 'Following error occures: no such table: cert_index'
 
->>> _ = ts.rename("index.sqlite")
+>>> Path("index.sqlite").unlink(missing_ok=True)
+
+>>> db_path = ts.rename("index.sqlite")
 
 Clean up the test environment
 -----------------------------
