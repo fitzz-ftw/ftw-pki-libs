@@ -11,6 +11,10 @@ include = ["ftwpki*", "fitzzftw*"]
 namespaces = true
 where = ["src"]
 
+[tool.setuptools.package-data]
+"fitzzftw.rdbm_manager" = ["stub_*/*.lsql"]
+"ftwpki.baselibs.sqlitedb" = ["sql_*/*.sql"]
+
 [tool.setuptools_scm]
 # Erläuterung:
 # ^v               -> Muss mit 'v' beginnen
@@ -65,11 +69,14 @@ doc = [
   "sphinx-design",
   "sphinx-mdinclude",
   "sphinxcontrib-mermaid",
+  "interrogate",
 ]
 
-dev = ["ftw-pki-libs[test,doc,lint]", "esbonio==0.16.5"]
+dev = ["ftw-pki-libs[test,doc,lint]", 
+ # "esbonio==0.16.5",
+  ]
 lint = ["ruff"]
-test = ["pytest", "pytest-mock", "pytest-cov","ftw-devtools"]
+test = ["pytest", "pytest-mock", "pytest-cov","ftw-devtools", "tox"]
 
 [[project.authors]]
 email = "FitzzTeXnikWelt@t-online.de"

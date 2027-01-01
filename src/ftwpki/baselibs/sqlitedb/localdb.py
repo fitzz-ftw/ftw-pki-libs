@@ -7,7 +7,7 @@ localdb
 ===============================
 
 
-Modul localdb documentation
+Local SQLite certificate index database helpers and factory.
 """
 
 import json
@@ -31,12 +31,11 @@ class LocalDBProtocol(DatabaseProtocol, Protocol):
         """
         Insert a new document with an explicit ``_id`` into the SQLite database.
 
-        Reads the insert SQL statement from ``insert-cert-index.sql``, validates
-        that ``request_option["payload"]`` is a non-empty mapping containing an
-        ``_id`` field, serializes the payload to JSON, and executes the statement
-        using the provided connection.
+        Reads ``insert-cert-index.sql``, validates that ``request_option["payload"]``
+        is a non-empty mapping containing an ``_id`` field, serializes the payload
+        to JSON, and executes the statement on the connection injected by
+        ``dbconnection``.
 
-        :param con: Open SQLite database connection managed by ``localDB.dbconnection``.
         :param request_option: Request dictionary containing the ``payload`` to insert.
         :returns: Tuple ``(has_error, message)`` where ``has_error`` is ``False``
             when the document was inserted and ``True`` with an error description
@@ -50,7 +49,7 @@ class LocalDBProtocol(DatabaseProtocol, Protocol):
 
     :param self: Target database instance.
     :param db_filename: Path to the SQLite database file.
-    :return: None.
+    :returns: ``None``.
     """
 
     def revoke_certifikate(
@@ -59,20 +58,17 @@ class LocalDBProtocol(DatabaseProtocol, Protocol):
         """
         Mark a certificate as revoked in the local SQLite database.
 
-        Reads the SQL statement from ``revoke-certificate.sql`` and extracts
-        ``id``, ``now_date``, and ``revoke_reason`` from ``request_options``.
-        Missing timestamps default to the current UTC ISO-8601 time, and missing
-        reasons default to ``"unknown"``. Executes the query inside the managed
-        database connection and checks the returned row for ``_id`` and
-        ``state == 'R'``.
+        Reads ``revoke-certificate.sql`` and extracts ``id``, ``now_date``, and
+        ``revoke_reason`` from ``request_options``. Missing timestamps default to
+        the current UTC ISO-8601 time, and missing reasons default to
+        ``"unknown"``. Checks the returned row for ``_id`` and ``status == 'R'``.
 
         :param con: Active SQLite connection injected by ``dbconnection``.
         :param request_options: Request mapping containing query parameters for
             the revocation operation.
-        :returns: Tuple of ``(err_flag, payload)`` following an Erlang/Go-style
-            error flag convention, where ``err_flag`` is ``False`` with the
-            updated row dictionary on success, or ``True`` with a status or
-            error message on failure.
+        :returns: Tuple ``(err_flag, payload)`` where ``err_flag`` is ``False``
+            with the updated row dictionary on success, or ``True`` with a status
+            or error message on failure.
         """
         ...
 
@@ -89,10 +85,9 @@ class LocalDBProtocol(DatabaseProtocol, Protocol):
         :param con: Active SQLite connection injected by ``dbconnection``.
         :param request_options: Request mapping containing query parameters for
             filtering certificates by CA hash.
-        :returns: Tuple of ``(err_flag, payload)`` using the error-flag
-            convention, where ``err_flag`` is ``False`` with the list of
-            matching rows on success, or ``True`` with an error message on
-            failure.
+        :returns: Tuple ``(err_flag, payload)`` where ``err_flag`` is ``False``
+            with the list of matching rows on success, or ``True`` with an error
+            message on failure.
         """
         ...
 
@@ -109,10 +104,9 @@ class LocalDBProtocol(DatabaseProtocol, Protocol):
         :param con: Active SQLite connection injected by ``dbconnection``.
         :param request_options: Request mapping containing query parameters for
             filtering revoked certificates by CA hash.
-        :returns: Tuple of ``(err_flag, payload)`` using the error-flag
-            convention, where ``err_flag`` is ``False`` with the list of
-            matching rows on success, or ``True`` with an error message on
-            failure.
+        :returns: Tuple ``(err_flag, payload)`` where ``err_flag`` is ``False``
+            with the list of matching rows on success, or ``True`` with an error
+            message on failure.
         """
         ...
 
@@ -122,9 +116,10 @@ def create_database(self:Database, db_filename:str|Path) -> None:
     Create a SQLite database and initialize its index table and views.
 
     Loads the SQL scripts for the certificate index table and the valid/invalid
-    certificate views, then executes them against the configured SQLite
-    database file.
+    certificate views via ``sql_from_file``, then executes them against the
+    configured SQLite database file.
 
+    :param self: Target database instance.
     :param db_filename: Path to the SQLite database file.
     """
     index_table = self.sql_from_file("create-index-table.sql")
@@ -138,11 +133,15 @@ def create_database(self:Database, db_filename:str|Path) -> None:
     
 def local_db_factory()  -> LocalDBProtocol:
     """
-    Create and configure a ``Database`` instance with ``add_document``.
+    Create and configure a ``Database`` instance with certificate index methods.
+
+    Configures the package name for bundled SQL resource lookups and attaches
+    the transactional helper methods via ``dbconnection``.
 
     :returns: Configured database instance typed as ``LocalDBProtocol``.
     """
     localDB:Database = Database()
+    localDB.set_package(__package__)
 
     @localDB.dbconnection
     def add_document(self:Database, 
@@ -151,17 +150,17 @@ def local_db_factory()  -> LocalDBProtocol:
         """
         Insert a new document with an explicit ``_id`` into the SQLite database.
 
-        Reads the insert SQL statement from ``insert-cert-index.sql``, validates
-        that ``request_option["payload"]`` is a non-empty mapping containing an
-        ``_id`` field, serializes the payload to JSON, and executes the statement
-        using the provided connection.
+        Reads ``insert-cert-index.sql``, validates that ``request_option["payload"]``
+        is a non-empty mapping containing an ``_id`` field, serializes the payload
+        to JSON, and executes the statement using ``con``.
 
-        :param con: Open SQLite database connection managed by ``localDB.dbconnection``.
+        :param self: Target database instance.
+        :param con: Open SQLite database connection injected by ``dbconnection``.
         :param request_option: Request dictionary containing the ``payload`` to insert.
         :returns: Tuple ``(has_error, message)`` where ``has_error`` is ``False``
             when the document was inserted and ``True`` with an error description
             otherwise.
-        """    
+        """
         sql =self.sql_from_file("insert-cert-index.sql")
         payload = request_option.get("payload")
         if not payload or isinstance(payload, list):
@@ -188,20 +187,18 @@ def local_db_factory()  -> LocalDBProtocol:
         """
         Mark a certificate as revoked in the local SQLite database.
 
-        Reads the SQL statement from ``revoke-certificate.sql`` and extracts
-        ``id``, ``now_date``, and ``revoke_reason`` from ``request_options``.
-        Missing timestamps default to the current UTC ISO-8601 time, and missing
-        reasons default to ``"unknown"``. Executes the query inside the managed
-        database connection and checks the returned row for ``_id`` and
-        ``state == 'R'``.
+        Reads ``revoke-certificate.sql`` and extracts ``id``, ``now_date``, and
+        ``revoke_reason`` from ``request_options``. Missing timestamps default to
+        the current UTC ISO-8601 time, and missing reasons default to
+        ``"unknown"``. Checks the returned row for ``_id`` and ``status == 'R'``.
 
+        :param self: Target database instance.
         :param con: Active SQLite connection injected by ``dbconnection``.
         :param request_options: Request mapping containing query parameters for
             the revocation operation.
-        :returns: Tuple of ``(err_flag, payload)`` following an Erlang/Go-style
-            error flag convention, where ``err_flag`` is ``False`` with the
-            updated row dictionary on success, or ``True`` with a status or
-            error message on failure.
+        :returns: Tuple ``(err_flag, payload)`` where ``err_flag`` is ``False``
+            with the updated row dictionary on success, or ``True`` with a status
+            or error message on failure.
         """
         sql = self.sql_from_file("revoke-certificate.sql")
         id, now_date, revoke_reason = None, None, None
@@ -235,16 +232,16 @@ def local_db_factory()  -> LocalDBProtocol:
         Return all valid certificates issued by a specific CA.
 
         Loads ``select-valid-certificate-by-CA.sql`` and reads ``ca_hash20``
-        from ``request_options``. Executes the query on the managed SQLite
-        connection and returns all matching rows.
+        from ``request_options``. Executes the query on ``con`` and returns all
+        matching rows.
 
+        :param self: Target database instance.
         :param con: Active SQLite connection injected by ``dbconnection``.
         :param request_options: Request mapping containing query parameters for
             filtering certificates by CA hash.
-        :returns: Tuple of ``(err_flag, payload)`` using the error-flag
-            convention, where ``err_flag`` is ``False`` with the list of
-            matching rows on success, or ``True`` with an error message on
-            failure.
+        :returns: Tuple ``(err_flag, payload)`` where ``err_flag`` is ``False``
+            with the list of matching rows on success, or ``True`` with an error
+            message on failure.
         """
         sql = self.sql_from_file("select-valid-certificate-by-CA.sql")
         ca_hash20 = None
@@ -269,14 +266,15 @@ def local_db_factory()  -> LocalDBProtocol:
         """
         Mark expired certificates as ``'E'`` in the local SQLite database.
 
-        Loads ``update-expired.sql`` and executes it on the managed SQLite
-        connection. Records the number of affected rows from ``cursor.rowcount``
-        and returns it in a dictionary on success.
+        Loads ``update-expired.sql`` and executes it on ``con``. Records the
+        number of affected rows from ``cursor.rowcount`` and returns it in a
+        dictionary on success.
 
+        :param self: Target database instance.
         :param con: Active SQLite connection injected by ``dbconnection``.
-        :returns: Tuple of ``(err_flag, payload)`` using the error-flag
-            convention, where ``err_flag`` is ``False`` with ``{"changed": ret}``
-            on success, or ``True`` with an error message on failure.
+        :returns: Tuple ``(err_flag, payload)`` where ``err_flag`` is ``False``
+            with ``{"changed": ret}`` on success, or ``True`` with an error
+            message on failure.
         """
         sql = self.sql_from_file("update-expired.sql")
         try:
@@ -294,16 +292,16 @@ def local_db_factory()  -> LocalDBProtocol:
         Return revoked certificates for a CRL by CA hash.
 
         Loads ``select-revoke-certs.sql`` and reads ``ca_hash20`` from
-        ``request_options``. Executes the query on the managed SQLite
-        connection and returns all matching rows.
+        ``request_options``. Executes the query on ``con`` and returns all
+        matching rows.
 
+        :param self: Target database instance.
         :param con: Active SQLite connection injected by ``dbconnection``.
         :param request_options: Request mapping containing query parameters for
             filtering revoked certificates by CA hash.
-        :returns: Tuple of ``(err_flag, payload)`` using the error-flag
-            convention, where ``err_flag`` is ``False`` with the list of
-            matching rows on success, or ``True`` with an error message on
-            failure.
+        :returns: Tuple ``(err_flag, payload)`` where ``err_flag`` is ``False``
+            with the list of matching rows on success, or ``True`` with an error
+            message on failure.
         """
         sql = self.sql_from_file("select-revoke-certs.sql")
         ca_hash20 = None
@@ -339,7 +337,7 @@ if __name__ == "__main__": # pragma: no cover
     # Pfad zu den dokumentierenden Tests
     testfiles_dir = Path(__file__).parents[4] / "doc/source/devel"
     test_files = [
-        # "get_started_localdb.rst", 
+        "get_started_localdb.rst", 
         "get_started_localdb_queries.rst",
         ]
     for file in test_files:

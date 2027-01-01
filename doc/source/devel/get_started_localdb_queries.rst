@@ -4,6 +4,7 @@
 >>> import sqlite3
 >>> env = TestHomeEnvironment(Path("doc/source/devel/testhome"))
 >>> env.setup(True)
+>>> env.clean_output()
 
 >>> _ = copytree(env.input_dir / "test-localdb-db"/ "sql-statements", env.output_dir/"sql-statements", dirs_exist_ok=True)
 

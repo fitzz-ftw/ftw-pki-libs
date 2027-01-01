@@ -14,6 +14,7 @@ Setup temporary paths for isolated doctest execution
 ...     Database,
 ...     DatabaseDirError,
 ...     DatabaseFileError,
+...     SQL_PACKAGE_STATEMENTS,
 ... )
 
 >>> tmp = TemporaryDirectory()
@@ -38,7 +39,7 @@ Setting a non-existent SQL template directory raises :exc:`DatabaseDirError`:
 True
 >>> db.sqlstatementsdir is None
 True
->>> db.sqlstatementsdir = base_dir / "missing_sql" #doctest: +ELLIPSIS
+>>> db.sqlstatementsdir = base_dir / "missing_sql" #doctest: +ELLIPSIS 
 Traceback (most recent call last):
     ...
 fitzzftw.rdbm_manager.db_sqlite.DatabaseDirError: ...
@@ -82,6 +83,7 @@ assigning ``self._db_file``:
 ...         )
 ...         with closing(sqlite3.connect(self.dbfile)) as conn:
 ...             conn.executescript(schema_sql)
+
 
 If ``sqlstatementsdir`` is not set when ``createDatabase`` exists, assigning a
 missing ``dbfile`` raises :exc:`DatabaseDirError`:
@@ -187,6 +189,27 @@ AssertionError
 >>> app_db.db_rowfactory = "dict_factory"
 >>> app_db.db_rowfactory[0]
 'dict_factory'
+
+Wrong SQL file extention:
+
+>>> app_db.sqltemplates_extensions = "lsql"
+
+>>> app_db._resolve_sql_name("select_all")
+'select_all.lsql'
+
+>>> app_db.set_package_sqlstatement_dir("stub_" + SQL_PACKAGE_STATEMENTS)
+
+>>> app_db.get_package_sqlstatement_dir()
+'stub_sql_statements'
+
+>>> app_db.sql_from_file("stub_statement.lsql")
+'This is a stub sql file.'
+
+>>> app_db._sqltemplatedir= None
+
+>>> app_db.sql_from_file("stub_statement.lsql")
+'This is a stub sql file.'
+
 
 
 Cleanup temporary directory

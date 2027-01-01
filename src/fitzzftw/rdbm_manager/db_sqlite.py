@@ -16,6 +16,8 @@ custom path and directory error types.
 from collections.abc import Callable
 from contextlib import closing
 from functools import wraps
+from importlib.resources import files
+from importlib.resources.abc import Traversable
 from pathlib import Path
 from sqlite3 import Cursor, Row, connect
 from types import MethodType
@@ -45,6 +47,24 @@ class DatabaseDirError(NotADirectoryError):
 
 #!SECTION - Datenbank-Ausnahmen
 
+
+SQL_PACKAGE_STATEMENTS="sql_statements"
+
+def join_traversable(base: Traversable, rel_name: str) -> Traversable:
+    """
+    Join a relative slash-separated path onto a ``Traversable`` resource.
+
+    :param base: Base package resource object.
+    :param rel_name: Relative path using forward slashes.
+    :returns: Resulting ``Traversable`` resource node.
+    """
+    parts = [part for part in rel_name.split("/") if part and part != "."]
+    node = base
+    for part in parts:
+        node = node.joinpath(part)
+    return node
+
+
 # CLASS - DatabaseProtocol
 class DatabaseProtocol(Protocol):
     """
@@ -54,9 +74,9 @@ class DatabaseProtocol(Protocol):
     def dbfile(self)->None | Path:
         """
         Configured SQLite database file path **(rw)**.
-        """
-        ...
 
+        :param filepath: Target database file path.
+        """
     db_rowfactory: tuple[str, Callable[..., Any] | Callable[..., Any]]|Callable[..., Any]
     """
     Active row factory name and callable **(ro)**.
@@ -80,9 +100,9 @@ class Database(object):
     """
     Manage SQLite connections, SQL statement templates, and row factories.
 
-    Handles database file and template directory validation, configures row
-    factories such as :meth:`dict_factory`, and provides the
-    :meth:`dbconnection` decorator for transactional methods.
+    Handles database file and template directory validation, supports package-bundled
+    SQL resources, configures row factories such as :meth:`dict_factory`, and
+    provides the :meth:`dbconnection` decorator for transactional methods.
     """
 
     # __slots__ = [
@@ -91,21 +111,19 @@ class Database(object):
     #     "_db_rowfactory",
     #     "_sqltem_ext"
     #     ]
-
+    _SQL_PACKAGE_STATEMENTS = SQL_PACKAGE_STATEMENTS
     # METHOD - Initialiser
     def __init__(
         self, dbfile: Path | str | None = None, sqltemplates: Path | str | None = None
-    ):
+    )->None:
         """
         Initialize the ``Database`` instance with optional paths.
 
-        .. note::
-            ``__init__`` has no return type annotation in the signature.
-
         :param dbfile: Optional path to the SQLite database file.
         :param sqltemplates: Optional directory containing SQL statement files.
-        :raises DatabaseDirError: If ``sqltemplates`` is not an existing directory,
-            or if ``dbfile`` does not exist and ``sqltemplates`` is not set.
+        :raises DatabaseDirError: If ``sqltemplates`` is not an existing directory
+            and no package SQL resources exist, or if ``dbfile`` is missing and
+            no SQL source is available.
         :raises DatabaseFileError: If ``dbfile`` does not exist and no
             ``createDatabase`` hook is defined on the instance.
         """
@@ -119,6 +137,7 @@ class Database(object):
             self.dbfile = Path(dbfile)
         else:
             self._db_file = None
+        self._package_name = __package__
 
     # !METHOD - Initialiser
     # SECTION - Properties
@@ -126,8 +145,9 @@ class Database(object):
     @property
     def dbfile(self) -> None | Path:
         """
-        Return the configured SQLite database file path **(rw)**.
+        Return or set the configured SQLite database file path **(rw)**.
 
+        :param filepath: Target database file path.
         :returns: Path to the database file or ``None`` if unset.
         """
         return self._db_file
@@ -138,17 +158,19 @@ class Database(object):
         Set and validate the SQLite database file path **(rw)**.
 
         Calls ``createDatabase()`` if present and ``filepath`` does not yet exist,
-        provided ``sqlstatementsdir`` has already been configured.
+        provided a directory or package SQL resource source is available.
 
         :param filepath: Target database file path.
-        :raises DatabaseDirError: If ``filepath`` is missing and ``_sqltemplatedir`` is ``None``.
-        :raises DatabaseFileError: If ``filepath`` is missing and no ``createDatabase`` callable 
-                exists.
+        :raises DatabaseDirError: If ``filepath`` is missing and neither
+            ``_sqltemplatedir`` nor package SQL statements are available.
+        :raises DatabaseFileError: If ``filepath`` is missing and no
+            ``createDatabase`` callable exists.
         """
         filepath = Path(filepath)
         if not filepath.exists(): # Zeile 123->133
             if hasattr(self, "createDatabase") and isinstance(self.createDatabase, Callable):  # type: ignore
-                if self._sqltemplatedir is None:
+                if (self._sqltemplatedir is None 
+                    and not self.has_package_sql_statements):
                     raise DatabaseDirError(
                         "Directory for SQL-statements must be set before database file."
                     )
@@ -162,7 +184,7 @@ class Database(object):
 
     # GET/SET - dbRowFactory
     @property
-    def db_rowfactory(self) -> tuple[str, Callable[..., Any] | Callable[..., Any]]:
+    def db_rowfactory(self) -> tuple[str, Callable[..., Any]]:
         """
         Return the active row factory name and callable **(ro)**.
 
@@ -175,9 +197,6 @@ class Database(object):
     def db_rowfactory(self, factory: Callable | str | None):
         """
         Set the SQLite connection row factory from a callable or method name **(rw)**.
-
-        .. note::
-            The setter has no return type annotation in the signature.
 
         :param factory: Row factory callable, name of a callable attribute on ``self``,
             or ``None`` to clear it.
@@ -194,12 +213,23 @@ class Database(object):
 
     #!GET/SET -dbRowFactory
 
+    @property
+    def has_package_sql_statements(self)->bool:
+        """
+        Check whether bundled SQL statement resources exist in the package **(ro)**.
+
+        :returns: ``True`` if the ``sql_statements`` package directory exists,
+            otherwise ``False``.
+        """
+        return files(self._package_name).joinpath(self._SQL_PACKAGE_STATEMENTS).is_dir()
+
     # GET/SET - sqltemplates
     @property
     def sqlstatementsdir(self) -> None | Path:
         """
-        Return the directory containing SQL statement files **(rw)**.
+        Return or set the directory containing SQL statement files **(rw)**.
 
+        :param sqltemplatesdir: Path to the SQL templates directory.
         :returns: Directory path or ``None`` if not set.
         """
         return self._sqltemplatedir
@@ -210,10 +240,11 @@ class Database(object):
         Set and validate the directory for SQL statement files **(rw)**.
 
         :param sqltemplatesdir: Path to the SQL templates directory.
-        :raises DatabaseDirError: If ``sqltemplatesdir`` is not an existing directory.
+        :raises DatabaseDirError: If ``sqltemplatesdir`` is not an existing directory
+            and no package SQL resources are available.
         """
         sqltemplatesdir = Path(sqltemplatesdir)
-        if not sqltemplatesdir.is_dir():
+        if not (sqltemplatesdir.is_dir() or self.has_package_sql_statements):
             raise DatabaseDirError(
                 "".join(
                     [
@@ -234,8 +265,9 @@ class Database(object):
     @property
     def sqltemplates_extensions(self) -> str:
         """
-        Return the file extension used for SQL template files **(rw)**.
+        Return or set the file extension used for SQL template files **(rw)**.
 
+        :param value: File extension string such as ``".sql"`` or ``"sql"``.
         :returns: File extension string including a leading dot.
         """
         return self._sqltem_ext
@@ -291,26 +323,65 @@ class Database(object):
     # !SECTION - Decorators
     
     # SECTION - Instanzmethoden
+    # SECTION - sql-from-file
+    def _resolve_sql_name(self, sqlfilename: str | Path) -> str:
+        """
+        Normalize a SQL template file name and append the default extension if missing.
+
+        :param sqlfilename: File name or relative path of the SQL template.
+        :returns: Normalized POSIX-style relative file name.
+        """
+        name = sqlfilename.as_posix() if isinstance(sqlfilename, Path) else sqlfilename
+        ext = self.sqltemplates_extensions
+        if ext and not ext.startswith("."):
+            ext = f".{ext}" # pragma no cover self.sqltemplates_extensions allways starts with "."
+
+        leaf = name.rsplit("/", 1)[-1]
+        if "." not in leaf and ext:
+            name = f"{name}{ext}"
+        return name
+
+    def set_package(self, value:str)->None:
+        """
+        Set the package name used for bundled SQL resource lookups.
+
+        :param value: Importable package name containing ``sql_statements``.
+        """
+        self._package_name = value
+
     # METHOD - sqlFromFile
     def sql_from_file(self, sqlfilename: str | Path) -> str:
         """
-        Read an SQL statement template from ``sqlstatementsdir``.
+        Read an SQL statement template from the override directory or package resources.
 
-        Appends ``self.sqltemplates_extensions`` automatically if ``sqlfilename``
-        has no file suffix.
+        Checks ``sqlstatementsdir`` first if set, then falls back to the bundled
+        ``sql_statements`` resource in the configured package. Appends
+        ``self.sqltemplates_extensions`` automatically if ``sqlfilename`` has no
+        file suffix.
 
         :param sqlfilename: File name or relative path of the SQL template.
-        :raises AssertionError: If ``self.sqlstatementsdir`` is not a ``Path``.
-        :raises OSError: If reading the SQL file fails.
-        :returns: SQL query text read from disk.
+        :raises OSError: If reading the SQL resource or file fails.
+        :returns: SQL query text read from disk or package resources.
         """
-        sqlfilename = Path(sqlfilename)
-        if not sqlfilename.suffix:
-            sqlfilename = sqlfilename.with_suffix(self.sqltemplates_extensions)
-        assert isinstance(self.sqlstatementsdir, Path) 
-        return (self.sqlstatementsdir / sqlfilename).read_text()
+        rel_name = self._resolve_sql_name(sqlfilename)
+
+        # 1. Explicit override directory (local filesystem)
+        override_dir = getattr(self, "sqlstatementsdir", None)
+        if override_dir is not None: # Zeile 370->378
+            override_path = Path(override_dir)
+            parts = [part for part in rel_name.split("/") if part and part != "."]
+            candidate = override_path.joinpath(*parts)
+            if candidate.is_file():
+                return candidate.read_text(encoding="utf-8")
+
+        # 2. Installed package / site-packages fallback
+        resource = join_traversable(files(self._package_name).joinpath(
+                        self._SQL_PACKAGE_STATEMENTS), 
+                                    rel_name)
+        return resource.read_text(encoding="utf-8")
 
     # !METHOD - sqlFromFile
+    # SECTION - sql-from-file
 
     # !SECTION - Instanzmethoden
 
@@ -330,7 +401,27 @@ class Database(object):
 
     # !FUNCTION - dict_factory
 
-    #!SECTION - Staticmethoden
+    # !SECTION - Staticmethoden
+    # SECTION - Classmethodes
+    @classmethod
+    def set_package_sqlstatement_dir(cls, dirname:str)->None:
+        """
+        Set the package directory name for bundled SQL statement templates.
+
+        :param dirname: Directory name within the package containing SQL files.
+        """
+        cls._SQL_PACKAGE_STATEMENTS = dirname
+
+    @classmethod
+    def get_package_sqlstatement_dir(cls):
+        """
+        Return the package directory name for bundled SQL statement templates.
+
+        :returns: Configured package directory name.
+        """
+        return cls._SQL_PACKAGE_STATEMENTS
+    
+    # !SECTION - Classmethodes
 
 
 

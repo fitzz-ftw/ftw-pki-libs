@@ -79,28 +79,30 @@ PKIBaseParser(...add_help=False)
 >>> tp3 = PKIBaseParser(arg_conf=ServerClientCSRArguments, pre_parser=True)
 
 #DOC - überprüfen
->>> tp3.parse_args(sys_argv) #doctest: +NORMALIZE_WHITESPACE
-ServerClientCSRArguments(commonName=''
-  conf_file='None'
-  countryName='.'
-  dnsubject={'countryName': '.', 
-      'stateOrProvinceName': '.', 
-      'localityName': '.', 
-      'organizationName': '.', 
-      'organizationalUnitName': '.'}
-  email='www-admin@example.org'
-  email_addresses=[]
-  host_names=['www.secure.example.org']
-  ip_addresses=[]
-  key_name='tim'
-  localityName='.'
-  organizationName='.'
-  organizationalUnitName='.'
-  password='None'
-  pki_name=''
-  privatdir=''
-  stateOrProvinceName='.'
-  uris=[])
+.. code::python
+
+    >>> tp3.parse_args(sys_argv) #doctest: +NORMALIZE_WHITESPACE
+    ServerClientCSRArguments(commonName=''
+        conf_file='None'
+        countryName='.'
+        dnsubject={'countryName': '.', 
+            'stateOrProvinceName': '.', 
+            'localityName': '.', 
+            'organizationName': '.', 
+            'organizationalUnitName': '.'}
+        email='www-admin@example.org'
+        email_addresses=[]
+        host_names=['www.secure.example.org']
+        ip_addresses=[]
+        key_name='tim'
+        localityName='.'
+        organizationName='.'
+        organizationalUnitName='.'
+        password='None'
+        pki_name=''
+        privatdir=''
+        stateOrProvinceName='.'
+        uris=[])
 
 
 ServerClientCSRArguments(commonName=''
